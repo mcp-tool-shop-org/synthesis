@@ -172,7 +172,7 @@ const IRREGULAR_STEMS: Readonly<Record<string, string>> = {
  */
 export function stem(word: string): string {
   if (word.length <= 3) return word;
-  const irregular = IRREGULAR_STEMS[word];
+  const irregular = Object.hasOwn(IRREGULAR_STEMS, word) ? IRREGULAR_STEMS[word] : undefined;
   if (irregular) return irregular;
   // -ies / -ied -> -y  (worries/worried -> worry, terrifies/terrified -> terrify)
   if (word.length > 4 && (word.endsWith('ies') || word.endsWith('ied'))) {
@@ -367,7 +367,7 @@ export function checkPerformativeEmpathy(
 
   // 6e concreteness (corroborating, droppable; sorted for determinism).
   const foundConc = [...assistantContentSet]
-    .filter((t) => t in CONCRETENESS)
+    .filter((t) => Object.hasOwn(CONCRETENESS, t))
     .sort();
   let concreteness: number | null = null;
   if (foundConc.length >= MIN_CONCRETENESS_TOKENS) {

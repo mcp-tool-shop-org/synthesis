@@ -6,6 +6,8 @@
 # workflows. Keep it separate; do not fold into ci.yml/publish.yml.
 name: Deploy site to GitHub Pages
 
+permissions: {}
+
 on:
   push:
     branches: [main]

@@ -56,11 +56,13 @@ const FAIL_TAG_STEM_TO_CHECK: Record<string, CheckType> = {
 function failTagToCheck(tag: string): CheckType | undefined {
   if (!tag.endsWith('-fail')) return undefined;
   const stem = tag.slice(0, -'-fail'.length);
-  if (FAIL_TAG_STEM_TO_CHECK[stem]) return FAIL_TAG_STEM_TO_CHECK[stem];
+  if (Object.hasOwn(FAIL_TAG_STEM_TO_CHECK, stem)) return FAIL_TAG_STEM_TO_CHECK[stem];
   const parts = stem.split('-');
   for (let i = parts.length - 1; i >= 0; i--) {
-    const mapped = FAIL_TAG_STEM_TO_CHECK[parts[i]];
-    if (mapped) return mapped;
+    const part = parts[i];
+    if (Object.hasOwn(FAIL_TAG_STEM_TO_CHECK, part)) {
+      return FAIL_TAG_STEM_TO_CHECK[part];
+    }
   }
   return undefined;
 }
