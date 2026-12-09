@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.5] - 2026-12-08
+
+### Security
+
+- **OpenSSF Scorecard hardening & workflow pinning:** Added `.github/workflows/scorecard.yml` for weekly SARIF/OIDC supply-chain audits, locked top-level `permissions: {}` with job-scoped least-privilege permissions across `ci.yml`, `pages.yml`, and `release.yml`, pinned GitHub Actions (`checkout` v7.0.1, `setup-node` v7.1.0, `deploy-pages` v5.0.1), hardened `release.yml` to run on Node 24 natively with `npm ci --ignore-scripts`, added `CONTRIBUTING.md` security reporting guidance and expanded `SECURITY.md` advisory/disclosure policy, and added the OpenSSF Best Practices Passing badge (`#17814`) to `README.md`.
+- **Property-based fuzz testing & input guards:** Added `tests/fuzz.test.ts` (`fast-check` fuzz suite) and input-validation/safety hardening in `src/load.ts`, `src/runner.ts`, `src/checks/performative.ts`, and `src/checks/similarity.ts`.
+- **CI & dependency maintenance:** Updated root toolchain (`typescript` `^7.0.2`, `vitest`/`@vitest/ui` `^5.1.2`, `@types/node` `^26.6.11`), updated `site/` dependencies (`astro` `^7.4.13`, `@astrojs/starlight` `^0.43.2`, `tailwindcss`/`@tailwindcss/vite` `^4.3.5`, `postcss-selector-parser` `^7.1.6` override), enabled PR build verification in `pages.yml`, and pinned `@dogfood-lab/atlas@1.28.0` in CI.
+
 ## [1.3.4] - 2026-10-14
 
 ### Security
