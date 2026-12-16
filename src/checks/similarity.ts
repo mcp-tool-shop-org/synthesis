@@ -67,7 +67,7 @@ function cosineSimilarity(tf1: Map<string, number>, tf2: Map<string, number>): n
     return 0;
   }
 
-  return dotProduct / (Math.sqrt(mag1) * Math.sqrt(mag2));
+  return Math.min(1, Math.max(0, dotProduct / (Math.sqrt(mag1) * Math.sqrt(mag2))));
 }
 
 /**

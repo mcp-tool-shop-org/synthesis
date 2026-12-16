@@ -11,6 +11,8 @@
   <a href="https://www.npmjs.com/package/@mcptoolshop/synthesis"><img src="https://img.shields.io/npm/v/@mcptoolshop/synthesis" alt="npm"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow" alt="MIT License"></a>
   <a href="https://mcp-tool-shop-org.github.io/synthesis/"><img src="https://img.shields.io/badge/Landing_Page-live-blue" alt="Landing Page"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/synthesis"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/synthesis/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/en/projects/17814"><img src="https://www.bestpractices.dev/projects/17814/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 ---

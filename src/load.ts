@@ -50,7 +50,11 @@ export function loadCases(casesPath: string, schemaPath: string): EvalCase[] {
       const errorMessages = validate.errors
         ?.map(err => `${err.instancePath || '/'}: ${err.message}`)
         .join(', ');
-      errors.push(`Line ${i + 1} (${(parsed as { id?: string }).id || 'unknown'}): ${errorMessages}`);
+      const caseId =
+        parsed !== null && typeof parsed === 'object' && typeof (parsed as { id?: unknown }).id === 'string'
+          ? (parsed as { id: string }).id || 'unknown'
+          : 'unknown';
+      errors.push(`Line ${i + 1} (${caseId}): ${errorMessages}`);
       continue;
     }
 

@@ -21,12 +21,13 @@ If you find a bug or have a suggestion:
 2. **Make your changes**
    - Follow the existing code style
    - Add tests for new functionality
-   - Ensure all tests pass: `npm run eval`
+   - Ensure all tests pass: `npm run verify`
 3. **Build and test**
    ```bash
-   npm install
+   npm ci
+   npm test
    npm run build
-   npm run eval
+   npm run verify
    ```
 4. **Commit your changes**
    - Use clear, descriptive commit messages
@@ -73,6 +74,10 @@ For negative examples (cases that should fail):
 ## Code of Conduct
 
 Please note that this project is released with a [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you agree to abide by its terms.
+
+## Security
+
+Please report vulnerabilities privately via [SECURITY.md](SECURITY.md) rather than opening a public issue.
 
 ## Questions?
 
