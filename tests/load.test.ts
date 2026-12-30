@@ -22,6 +22,13 @@ const TEST_DIR = join(REPO_ROOT, 'test-fixtures-load');
 const TEST_CASES = join(TEST_DIR, 'cases.jsonl');
 const TEST_SCHEMA = join(TEST_DIR, 'schema.json');
 
+it('loads and validates packaged defaults without a caller-supplied schema', () => {
+  const cases = loadCases();
+  expect(cases.length).toBeGreaterThan(0);
+  expect(validateCase(cases[0]).valid).toBe(true);
+  expect(validateCase({}).valid).toBe(false);
+});
+
 // Test schema
 const testSchema = {
   "$schema": "http://json-schema.org/draft-07/schema#",
