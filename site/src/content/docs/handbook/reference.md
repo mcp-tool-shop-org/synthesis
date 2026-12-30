@@ -118,8 +118,8 @@ import type { EvalCase, CheckType, EvalReport, CLIOptions } from '@mcptoolshop/s
 
 | Export | Purpose |
 |--------|---------|
-| `loadCases(casesPath, schemaPath)` | Load and validate JSONL eval cases against the case JSON schema |
-| `validateCase(evalCase, schemaPath)` | Validate a single case object (useful for testing) |
+| `loadCases(casesPath?, schemaPath?)` | Load JSONL cases. Omit either path to use its packaged default. |
+| `validateCase(evalCase, schemaPath?)` | Validate a single case using the bundled or supplied schema. |
 | `runCase(evalCase)` | Run all requested checks on a single eval case |
 | `runAllCases(cases)` | Run all cases and compute aggregate metrics |
 | `writeReport(report, outputPath)` | Write the JSON report to disk |

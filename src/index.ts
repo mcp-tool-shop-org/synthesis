@@ -21,7 +21,7 @@
 import { resolve } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadCases, validateCase } from './load.js';
+import { DEFAULT_CASES, DEFAULT_SCHEMA, loadCases, validateCase } from './load.js';
 import { runCase, runAllCases } from './runner.js';
 import { writeReport, printSummary, formatArtifact, SUMMARY_FOIL } from './report.js';
 import { computeRelationalPosture } from './relational.js';
@@ -75,8 +75,8 @@ function failFatal(message: string, extra?: unknown): never {
  */
 function parseArgs(args: string[]): CLIOptions {
   const options: CLIOptions = {
-    cases: 'data/evals.jsonl',
-    schema: 'schemas/eval_case.schema.json',
+    cases: DEFAULT_CASES,
+    schema: DEFAULT_SCHEMA,
     out: 'out/report.json',
     failOn: 0,
     explain: false,
@@ -150,7 +150,7 @@ function parseArgs(args: string[]): CLIOptions {
   }
 
   if (options.planted && !casesProvided) {
-    options.cases = DEFAULT_PLANTED_CASES;
+    options.cases = fileURLToPath(new URL('../' + DEFAULT_PLANTED_CASES, import.meta.url));
   }
 
   return options;
@@ -340,8 +340,8 @@ async function main(): Promise<void> {
   }
 
   cliLog('Synthesis - Deterministic Empathy Evaluations');
-  cliLog(`Loading cases from: ${options.cases}`);
-  cliLog(`Using schema: ${options.schema}`);
+  cliLog(`Loading cases from: ${options.cases === DEFAULT_CASES ? 'data/evals.jsonl (bundled)' : options.cases}`);
+  cliLog(`Using schema: ${options.schema === DEFAULT_SCHEMA ? 'schemas/eval_case.schema.json (bundled)' : options.schema}`);
 
   // Load and validate cases
   let cases;

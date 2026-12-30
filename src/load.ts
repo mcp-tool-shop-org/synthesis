@@ -3,17 +3,21 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 import type { EvalCase } from './types.js';
 import { useAsciiGlyphs } from './color.js';
+
+export const DEFAULT_SCHEMA = fileURLToPath(new URL('../schemas/eval_case.schema.json', import.meta.url));
+export const DEFAULT_CASES = fileURLToPath(new URL('../data/evals.jsonl', import.meta.url));
 
 /**
  * Load and validate evaluation cases from a JSONL file.
  * Throws if any line is Ajv-invalid — mixed planted-RED packs must use
  * evaluatePlanted() in planted.ts instead.
  */
-export function loadCases(casesPath: string, schemaPath: string): EvalCase[] {
+export function loadCases(casesPath = DEFAULT_CASES, schemaPath = DEFAULT_SCHEMA): EvalCase[] {
   // Load schema.
   // NOTE: the schema's `additionalProperties: false` is load-bearing for safety:
   // it rejects unexpected keys (e.g. `__proto__`, `constructor`) in untrusted JSONL
@@ -83,7 +87,7 @@ export function loadCases(casesPath: string, schemaPath: string): EvalCase[] {
 /**
  * Validate a single case (useful for testing)
  */
-export function validateCase(evalCase: unknown, schemaPath: string): { valid: boolean; errors?: string[] } {
+export function validateCase(evalCase: unknown, schemaPath = DEFAULT_SCHEMA): { valid: boolean; errors?: string[] } {
   const schemaContent = readFileSync(schemaPath, 'utf-8');
   const schema = JSON.parse(schemaContent);
 

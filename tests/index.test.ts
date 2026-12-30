@@ -98,6 +98,18 @@ describe('CLI Tests', () => {
       expect(existsSync(defaultOut)).toBe(true);
     });
 
+    it('loads bundled inputs from another directory and honors explicit relative paths', async () => {
+      const normal = await runCLI([], {}, TEST_DIR);
+      expect(normal.code).toBe(0);
+      expect(existsSync(TEST_OUT)).toBe(true);
+      const planted = await runCLI(['--planted'], {}, TEST_DIR);
+      expect(planted.code).toBe(0);
+      writeFileSync(TEST_CASES, JSON.stringify({ ...validCase, id: 'LOCAL-001' }));
+      const custom = await runCLI(['--cases', 'test-cases.jsonl'], {}, TEST_DIR);
+      expect(custom.code, custom.stderr).toBe(0);
+      expect(JSON.parse(readFileSync(TEST_OUT, 'utf8')).results).toHaveLength(1);
+    });
+
     it('test_parse_args_cases_schema_out - parses --cases, --schema, --out correctly', async () => {
       writeFileSync(TEST_CASES, JSON.stringify(validCase));
 
@@ -292,7 +304,7 @@ describe('CLI Tests', () => {
 /**
  * Helper to run the CLI and capture output
  */
-function runCLI(args: string[], env: Record<string, string> = {}): Promise<{
+function runCLI(args: string[], env: Record<string, string> = {}, cwd = REPO_ROOT): Promise<{
   code: number;
   stdout: string;
   stderr: string;
@@ -307,7 +319,7 @@ function runCLI(args: string[], env: Record<string, string> = {}): Promise<{
     }
 
     const child = spawn('node', ['--import', 'tsx', CLI_ENTRY, ...args], {
-      cwd: REPO_ROOT,
+      cwd,
       env: childEnv
     });
 

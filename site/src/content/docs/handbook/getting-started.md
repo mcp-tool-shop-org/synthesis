@@ -26,14 +26,16 @@ npm run build
 
 ## Run your first eval
 
-The quickest way to see Synthesis in action:
+After installing from npm, run the packaged CLI in your project:
 
 ```bash
-npm run build
-npm run eval
+npx synthesis
+npx synthesis --planted
 ```
 
-This loads the bundled GREEN pack from `data/evals.jsonl`, runs all five checkers, and writes a JSON report to `out/report.json`.
+Both commands use the package's own data and schemas. Explicit input paths and the report path resolve from your working directory. In a source checkout, run `npm run build` followed by `npm run eval` for the standard suite.
+
+The standard run loads the bundled GREEN pack from `data/evals.jsonl`, runs its checks, and writes a JSON report to `out/report.json`.
 
 Exit code `0` means no unexpected failures.
 
