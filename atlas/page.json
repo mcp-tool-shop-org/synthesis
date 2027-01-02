@@ -42,9 +42,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 3,
       "assigned": 0,
-      "changed": 4,
+      "changed": 7,
       "moved": 0,
       "parts": 2,
       "removed": 0,
@@ -52,16 +52,39 @@
     },
     "items": [
       {
+        "kind": "landing",
+        "sentence": "site/astro.config.mjs is now read by tests/site-table-a11y.test.ts.",
+        "subjects": [
+          "site/astro.config.mjs",
+          "tests/site-table-a11y.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/src/styles/starlight-custom.css is now read by tests/site-table-a11y.test.ts.",
+        "subjects": [
+          "site/src/styles/starlight-custom.css",
+          "tests/site-table-a11y.test.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/runner.ts, `runAllCases` gained a step, `createCaseEvalContext`, before `checkAgency`.",
+        "subjects": [
+          "src/runner.ts"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2027-01-02; 4 files changed content.",
+        "sentence": "3 files added and 7 changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a3fedd709961bca81394685d1cac9f58ff653f00",
-      "generatedAt": "2027-01-02T08:18:56.907Z"
+      "commit": "7019ea40a181a4756db2e1ea9c933571a4d976b9",
+      "generatedAt": "2027-01-02T13:04:13.959Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -101,9 +124,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "7019ea40a181a4756db2e1ea9c933571a4d976b9",
+  "commit": "c201abdf584de05ac094e20c8afa376fffd1b59f",
   "defaultBranch": "main",
-  "derived": "12 parts, mostly Markdown (83 files) and JSON data (16); code in TypeScript (38), JavaScript (6), Astro (2) and CSS (2). Work enters through 6 doors; CI and Release (npm via Trusted Publishing) each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run synthesis. People import @mcptoolshop/synthesis.",
+  "derived": "12 parts, mostly Markdown (83 files); code in TypeScript (41), JavaScript (6), Astro (2) and CSS (2). Work enters through 6 doors; CI and Release (npm via Trusted Publishing) each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run synthesis. People import @mcptoolshop/synthesis.",
   "doors": [
     {
       "builds": [
@@ -126,12 +149,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 18
+          "files": 19
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 17
+          "files": 19
         }
       ],
       "runs": [
@@ -141,7 +164,7 @@
         "tests/"
       ],
       "runsCount": 4,
-      "runsMore": 17,
+      "runsMore": 19,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -171,12 +194,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 18
+          "files": 19
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 17
+          "files": 19
         }
       ],
       "runs": [
@@ -264,7 +287,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "runs": [
@@ -290,7 +313,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "runs": [
@@ -327,10 +350,10 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T13:04:13.959Z",
+  "generatedAt": "2027-01-02T13:54:51.278Z",
   "limits": [
     "1 import site names a path outside this repository, so what it loads is not followed.",
-    "3 writes and 6 reads go to a path their caller passes, not to this repository.",
+    "3 writes and 7 reads go to a path their caller passes, not to this repository.",
     "1 read goes to the directory the command is run in (data/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
@@ -388,6 +411,12 @@
           "partLabel": "src",
           "phrase": "`runAllCases`",
           "steps": [
+            {
+              "name": "createCaseEvalContext",
+              "part": "src",
+              "partLabel": "src",
+              "phrase": "`createCaseEvalContext`"
+            },
             {
               "name": "checkAgency",
               "part": "src",
@@ -503,10 +532,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 19,
+  "testFiles": 21,
   "testedBy": {
     "scripts": 0,
-    "src": 15
+    "src": 16
   },
   "testedCodeParts": 2,
   "unnamedWrites": 0,

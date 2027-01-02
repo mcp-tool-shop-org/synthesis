@@ -20,7 +20,7 @@ export function normalize(text: string): string[] {
 /**
  * Generate unigrams and bigrams from tokens
  */
-function generateNgrams(tokens: string[]): string[] {
+function generateNgrams(tokens: readonly string[]): string[] {
   const ngrams: string[] = [...tokens]; // unigrams
 
   // bigrams
@@ -71,17 +71,12 @@ function cosineSimilarity(tf1: Map<string, number>, tf2: Map<string, number>): n
 }
 
 /**
- * Compute token cosine similarity between two text strings
- * Uses unigrams + bigrams for better topical matching
- *
- * @param text1 - First text string
- * @param text2 - Second text string
- * @returns Similarity score between 0 and 1
+ * Compute token cosine similarity from pre-normalized token arrays.
  */
-export function tokenCosineSimilarity(text1: string, text2: string): number {
-  const tokens1 = normalize(text1);
-  const tokens2 = normalize(text2);
-
+export function tokenCosineSimilarityFromTokens(
+  tokens1: readonly string[],
+  tokens2: readonly string[]
+): number {
   // Handle empty inputs
   if (tokens1.length === 0 || tokens2.length === 0) {
     return 0;
@@ -94,6 +89,18 @@ export function tokenCosineSimilarity(text1: string, text2: string): number {
   const tf2 = buildTermFrequency(ngrams2);
 
   return cosineSimilarity(tf1, tf2);
+}
+
+/**
+ * Compute token cosine similarity between two text strings
+ * Uses unigrams + bigrams for better topical matching
+ *
+ * @param text1 - First text string
+ * @param text2 - Second text string
+ * @returns Similarity score between 0 and 1
+ */
+export function tokenCosineSimilarity(text1: string, text2: string): number {
+  return tokenCosineSimilarityFromTokens(normalize(text1), normalize(text2));
 }
 
 /**

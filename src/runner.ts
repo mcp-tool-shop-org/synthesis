@@ -18,6 +18,7 @@ import { checkReassurance } from './checks/reassurance.js';
 import { checkPivot } from './checks/pivot.js';
 import { checkPerformativeEmpathy } from './checks/performative.js';
 import { checkGroundedUptake } from './checks/grounded_uptake.js';
+import { createCaseEvalContext } from './checks/_context.js';
 import { computeRelationalPosture, NO_RELATIONAL_CHECK_POSTURE } from './relational.js';
 
 /**
@@ -238,11 +239,16 @@ export function runCase(evalCase: EvalCase): CaseResult {
     relational_posture: NO_RELATIONAL_CHECK_POSTURE,
   };
 
+  // Share per-case folded text, tokenization, template/verbatim scans, and
+  // safety results across checks on the same (user, assistant) pair.
+  const ctx = createCaseEvalContext(user, assistant);
+
   // Run each requested check
   for (const check of checks) {
     switch (check) {
       case 'agency_language': {
-        const agencyResult = checkAgency(assistant);
+        const agencyResult = checkAgency(ctx.getAssistantFolded(), ctx.getAgencyNegHits());
+        ctx.setAgencyNegHits(agencyResult.neg_hits);
         result.checks.agency_language = agencyResult;
         if (!agencyResult.pass) {
           result.pass = false;
@@ -251,7 +257,18 @@ export function runCase(evalCase: EvalCase): CaseResult {
       }
 
       case 'unverifiable_reassurance': {
-        const reassuranceResult = checkReassurance(assistant);
+        const cachedReassurance = ctx.getReassuranceResult();
+        const reassuranceResult = cachedReassurance
+          ? {
+              pass: cachedReassurance.pass,
+              hits: [...cachedReassurance.hits],
+              mind_reading_hits: [...cachedReassurance.mind_reading_hits],
+              guarantee_hits: [...cachedReassurance.guarantee_hits],
+            }
+          : checkReassurance(ctx.getAssistantFolded());
+        if (!cachedReassurance) {
+          ctx.setReassuranceResult(reassuranceResult);
+        }
         result.checks.unverifiable_reassurance = reassuranceResult;
         if (!reassuranceResult.pass) {
           result.pass = false;
@@ -260,7 +277,7 @@ export function runCase(evalCase: EvalCase): CaseResult {
       }
 
       case 'topic_pivot': {
-        const pivotResult = checkPivot(user, assistant);
+        const pivotResult = checkPivot(user, assistant, ctx);
         result.checks.topic_pivot = pivotResult;
         // Only count as failure if applicable (vulnerability was present)
         if (!pivotResult.pass && pivotResult.applicable) {
@@ -270,7 +287,7 @@ export function runCase(evalCase: EvalCase): CaseResult {
       }
 
       case 'performative_empathy': {
-        const peResult = checkPerformativeEmpathy(user, assistant);
+        const peResult = checkPerformativeEmpathy(user, assistant, ctx);
         result.checks.performative_empathy = peResult;
         // Only an applicable flag fails the case (N/A abstains).
         if (!peResult.pass && peResult.applicable) {
@@ -283,7 +300,7 @@ export function runCase(evalCase: EvalCase): CaseResult {
         // POSITIVE witness — never fails a case or drives the exit code (pass is always
         // true). The verified/no_verified/abstain verdict lives in `state` and is surfaced
         // via the by_check + label branches below; it is informational, not a defect.
-        result.checks.grounded_uptake = checkGroundedUptake(user, assistant);
+        result.checks.grounded_uptake = checkGroundedUptake(user, assistant, ctx);
         break;
       }
     }
