@@ -15,14 +15,19 @@ Options:
   --schema <path>    Path to the case JSON schema  (default: schemas/eval_case.schema.json)
   --out <path>       Output path for JSON report   (default: out/report.json)
   --fail-on <n>      Max allowed unexpected failures before exit code 2 (default: 0)
+  --explain          Include claims and limits for each case
+  --no-color         Use ASCII glyphs and disable ANSI color
+  --planted          Run the inverted checks on data/planted-theater.jsonl
   --help, -h         Show help message
 ```
+
+Use Node.js 22 or later. The installed CLI reads its bundled cases and schema by default. Relative paths you pass resolve from the working directory. Use a nonnegative integer for `--fail-on`. With `--planted`, `--cases` can select a custom planted pack. This mode ignores `--out` and `--fail-on` and writes no standard report.
 
 CLI `--schema` is the **case** schema (`schemas/eval_case.schema.json`). It does not select the report schema.
 
 ## Report format
 
-Every run produces a structured JSON report at the configured output path (`out/report.json` by default). The published contract is `schemas/eval_report.schema.json`: JSON Schema **draft-07**, `additionalProperties: false`, required `relational_posture` on every result, with N/A enumerated in checker `state` (`not_applicable`) and `unresolved_abstain` as the N/A-is-not-clean posture.
+A completed standard run produces a structured JSON report at the configured output path (`out/report.json` by default). The published contract is `schemas/eval_report.schema.json`: JSON Schema **draft-07**, `additionalProperties: false`, required `relational_posture` on every result, with N/A enumerated in checker `state` (`not_applicable`) and `unresolved_abstain` as the N/A-is-not-clean posture.
 
 Gold instances `schemas/report.good.json` and `schemas/report.fail.json` (mirrored under `tests/gold/`) prove **illegal-envelope polarity**: `good` must validate; `fail` must not. `fail` is an illegal envelope (extra key / missing `relational_posture`), **not** a failed eval. Checker failures belong in `failures[]` on a still-legal envelope.
 
@@ -85,17 +90,26 @@ The five witnesses are grounded anchor (in a declarative clause), non-parroting,
 
 | Code | Meaning |
 |------|---------|
-| `0` | All checks passed (within threshold) |
-| `1` | Fatal error (invalid input, schema failure, missing files) |
+| `0` | Unexpected failures within threshold, or all planted rows behaved as expected |
+| `1` | Fatal error (including invalid options or unwritable output) or a planted check failed |
 | `2` | Unexpected failures exceed `--fail-on` threshold |
 
-Expected failures (negative examples) never affect the exit code.
+An expected defect that goes undetected counts as an unexpected pass and contributes to the threshold.
 
 ## Environment variables
 
 | Variable | Effect |
 |----------|--------|
-| `MCP_OUTPUT=json` | Prints an MCP-style artifact object to stdout after the summary. Useful for tool integrations that consume structured output. |
+| `MCP_OUTPUT=json` | Reserve stdout for a single JSON object. Progress and summaries go to stderr. |
+| `NO_COLOR`, `FORCE_COLOR=0`, `TERM=dumb` | Disable ANSI color. |
+
+After installing the package locally, set `MCP_OUTPUT=json` when a tool parses stdout. Avoid `npm run eval` here because npm can print script banners.
+
+```bash
+MCP_OUTPUT=json npx synthesis --cases my_cases.jsonl > artifact.json
+```
+
+The standard CLI writes one artifact object to stdout, including the report path and summary. The full report remains in `out/report.json`. Human logs and the summary go to stderr. Exit 2 still produces an artifact. Fatal errors produce `{"error":true,"message":"…"}` on stdout. Successful `--planted` runs emit a `planted-oracle` object instead. Help goes to stderr and leaves stdout empty.
 
 ## Exported API
 
@@ -113,7 +127,7 @@ import {
   computeRelationalPosture,
   SUMMARY_FOIL,
 } from '@mcptoolshop/synthesis';
-import type { EvalCase, CheckType, EvalReport, CLIOptions } from '@mcptoolshop/synthesis';
+import type { EvalCase, CheckType, EvalReport, CLIOptions, CaseResult, RelationalPosture, RelationalPostureResult, ReportSummary, FailureRecord, CheckSummary } from '@mcptoolshop/synthesis';
 ```
 
 | Export | Purpose |
@@ -127,7 +141,9 @@ import type { EvalCase, CheckType, EvalReport, CLIOptions } from '@mcptoolshop/s
 | `formatArtifact(report, outputPath)` | Format the report as an MCP-style artifact object |
 | `computeRelationalPosture(checks)` | Compose a case-level posture summary from the other checks' results |
 | `SUMMARY_FOIL` | Shared TTY legend string for claims / non_claims |
-| Types: `EvalCase`, `CheckType`, `EvalReport`, `CLIOptions` | Public TypeScript types from the barrel |
+| Types listed in the import above | Public TypeScript types from the barrel |
+
+To type one checker result, use `NonNullable<CaseResult['checks']['agency_language']>`. The package does not re-export the individual result types such as `AgencyResult`. Version flags `--version` and `-v` are unsupported in v1.3.5. Run `npm ls @mcptoolshop/synthesis` in the consuming project.
 
 Internal (not on `"."`): `checkAgency`, `checkReassurance`, `checkPivot`, `checkPerformativeEmpathy`, `checkGroundedUptake`, `tokenCosineSimilarity`, `extractAnchor`, `setEmbeddingAdapter`, `EmbeddingAdapter`.
 

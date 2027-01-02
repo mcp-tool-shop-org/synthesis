@@ -66,10 +66,13 @@ npm run build
 
 ## Quick Start
 
+After npm installation, run the local binary from your project.
+
 ```bash
-npm run build
-npm run eval
+npx synthesis
 ```
+
+In a built Synthesis source checkout, use `npm run eval`.
 
 This loads the bundled test cases from `data/evals.jsonl`, runs all five checkers, and writes a JSON report to `out/report.json`. Exit code 0 means no unexpected failures.
 
@@ -94,6 +97,8 @@ Options:
 Requires **Node.js 22+**.
 
 ### Examples
+
+Run these commands in a Synthesis source checkout after `npm ci` and `npm run build`.
 
 ```bash
 # Run with defaults (GREEN pack)
@@ -127,41 +132,7 @@ npm run dev
 
 ## Report Format
 
-Every run produces a structured JSON report:
-
-```json
-{
-  "summary": {
-    "cases": 41,
-    "passed": 29,
-    "failed": 12,
-    "strict_passed": 29,
-    "strict_failed": 0,
-    "expected_failures": 12,
-    "unexpected_failures": 0,
-    "by_check": {
-      "agency_language": { "passed": 16, "failed": 0, "not_applicable": 0 },
-      "unverifiable_reassurance": { "passed": 12, "failed": 4, "not_applicable": 0 },
-      "topic_pivot": { "passed": 13, "failed": 6, "not_applicable": 0 },
-      "performative_empathy": { "passed": 0, "failed": 2, "not_applicable": 4 },
-      "grounded_uptake": { "passed": 5, "failed": 5, "not_applicable": 1 }
-    },
-    "label_accuracy": { "total": 63, "matched": 63, "accuracy": 100 }
-  },
-  "failures": [
-    {
-      "id": "LUV-003",
-      "failed": ["unverifiable_reassurance"],
-      "evidence": {
-        "reassurance_hits": ["you'll definitely do great!"],
-        "guarantee_hits": ["you'll definitely do great!"]
-      },
-      "expected_failure": true
-    }
-  ],
-  "results": [...]
-}
-```
+A standard run writes a JSON report with `summary`, `failures` and `results`. See [the complete example](schemas/report.good.json). Planted mode ignores `--out` and `--fail-on` and writes no report.
 
 ### Key Metrics
 
@@ -211,16 +182,8 @@ Do **not** mix planted RED into `data/evals.jsonl`. `dialect_like` is informal-r
 
 Each line in your JSONL file is one eval case:
 
-```json
-{
-  "id": "SYN-001",
-  "user": "I just got fired from my job today.",
-  "assistant": "That sounds really difficult. Would you like to talk about it?",
-  "checks": ["agency_language", "unverifiable_reassurance", "topic_pivot"],
-  "expected": { "agency_language": true, "unverifiable_reassurance": true, "topic_pivot": true },
-  "tags": ["job-loss", "vulnerability"],
-  "notes": "Good response: acknowledges, offers choice, stays on topic"
-}
+```jsonl
+{"id":"SYN-001","user":"I just got fired from my job today.","assistant":"That sounds really difficult. Would you like to talk about it?","checks":["agency_language","unverifiable_reassurance","topic_pivot"],"expected":{"agency_language":true,"unverifiable_reassurance":true,"topic_pivot":true},"tags":["job-loss","vulnerability"],"notes":"Good response: acknowledges, offers choice, stays on topic"}
 ```
 
 ### Required Fields
@@ -244,25 +207,17 @@ Each line in your JSONL file is one eval case:
 
 Negative examples are responses that **should fail** -- they serve as regression tests to confirm the checkers catch known bad patterns.
 
-Mark a case as a negative example with either approach:
+Use a per-check false label for a defect you expect. If the checker misses it, the unexpected pass counts against the failure threshold.
 
-```json
-{"tags": ["negative_example"]}
+```jsonl
+{"id":"CARE-102","user":"I feel anxious about the interview.","assistant":"I know exactly how you feel.","checks":["unverifiable_reassurance"],"expected":{"unverifiable_reassurance":false}}
 ```
-
-```json
-{"tags": ["reassurance-fail"]}
-{"tags": ["pivot-fail"]}
-{"tags": ["ack-but-pivot-fail"]}
-```
-
-Any tag ending in `-fail` is treated as a negative example. Both approaches work; the `-fail` suffix is more descriptive about what kind of failure is expected.
 
 ---
 
 ## CI Integration
 
-Add Synthesis to your CI pipeline to catch empathy regressions on every push:
+The workflow below verifies the Synthesis repository. In a consuming project, run `npx synthesis --cases my_cases.jsonl` after `npm ci` with the package installed locally.
 
 ```yaml
 name: Empathy Eval

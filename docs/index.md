@@ -28,9 +28,11 @@ npm install @mcptoolshop/synthesis
 
 ## Quick Start
 
+Use Node.js 22 or later. The first command runs bundled examples. The second requires your own `my_cases.jsonl`.
+
 ```bash
-npm run build
-npm run eval
+npx synthesis
+npx synthesis --cases my_cases.jsonl --out out/report.json
 ```
 
 ## Links

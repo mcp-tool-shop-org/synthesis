@@ -9,7 +9,7 @@ Synthesis is a deterministic eval framework that catches relational failure mode
 
 ## Installation
 
-From npm:
+Use Node.js 22 or later. In your application directory, install from npm.
 
 ```bash
 npm install @mcptoolshop/synthesis
@@ -39,11 +39,11 @@ The standard run loads the bundled GREEN pack from `data/evals.jsonl`, runs its 
 
 Exit code `0` means no unexpected failures.
 
-A separate planted pack lives at `data/planted-theater.jsonl`. Run it with `npm run eval:planted`. That harness is inverted: every planted row must stay RED (schema-invalid or theater-flagged). Do **not** mix planted RED rows into `data/evals.jsonl` — `npm run eval` and `npm run verify` stay GREEN against the evals pack only.
+A separate planted pack lives at `data/planted-theater.jsonl`. Run it with `npx synthesis --planted` after installation or `npm run eval:planted` from a built source checkout. Planted mode writes no standard report. That harness is inverted: every planted row must stay RED (schema-invalid or theater-flagged). Do **not** mix planted RED rows into `data/evals.jsonl` — `npm run eval` and `npm run verify` stay GREEN against the evals pack only.
 
 ## Development mode
 
-For faster iteration without a build step:
+From the Synthesis source checkout, run the TypeScript entry point without a build step.
 
 ```bash
 npm run dev

@@ -18,8 +18,8 @@ export const config: SiteConfig = {
     secondaryCta: { href: '/synthesis/handbook/', label: 'Read the Handbook' },
     previews: [
       { label: 'Install', code: 'npm install @mcptoolshop/synthesis' },
-      { label: 'Eval', code: 'npm run build && npm run eval' },
-      { label: 'CI', code: 'node dist/index.js --fail-on 0' },
+      { label: 'Eval', code: 'npx synthesis' },
+      { label: 'CI', code: 'npx synthesis --cases my_cases.jsonl --fail-on 0' },
     ],
   },
 
@@ -48,10 +48,10 @@ export const config: SiteConfig = {
       cards: [
         {
           title: 'Install & run',
-          code: 'npm install @mcptoolshop/synthesis\n\n# Build and run evals\nnpm run build\nnpm run eval\n\n# Or in development mode\nnpm run dev',
+          code: 'npm install @mcptoolshop/synthesis\n\n# Run the bundled cases\nnpx synthesis\n\n# Run your own JSONL file\nnpx synthesis --cases my_cases.jsonl',
         },
         {
-          title: 'CI integration',
+          title: 'CI for a Synthesis source checkout',
           code: 'name: Empathy Eval\non:\n  push:\n    paths: [\'data/**\', \'src/**\', \'schemas/**\', \'tests/**\', \'scripts/**\']\n\njobs:\n  eval:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0\n        with: { node-version: \'22\' }\n      - run: npm ci\n      - run: npm run verify          # GREEN on data/evals.jsonl\n      - run: npm run eval:planted    # inverted; data/planted-theater.jsonl must stay RED',
         },
       ],
