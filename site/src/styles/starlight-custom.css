@@ -22,3 +22,24 @@
   --sl-color-accent-high: #064e3b;
   --sl-color-text-accent: #065f46;
 }
+
+/* Keyboard-accessible horizontal scroll wrapper for Markdown tables (WCAG 2.2 SC 2.1.1) */
+.sl-markdown-content .sl-table-scroll {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 0.25rem;
+}
+
+.sl-markdown-content .sl-table-scroll:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+
+.sl-markdown-content .sl-table-scroll > table {
+  display: table;
+  width: 100%;
+  overflow: visible;
+  margin: 0;
+}

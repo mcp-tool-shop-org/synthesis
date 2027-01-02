@@ -73,6 +73,10 @@ export default defineConfig({
           tag: 'meta',
           attrs: { name: 'twitter:card', content: 'summary_large_image' },
         },
+        {
+          tag: 'script',
+          content: `(function(){function wrapTables(){var tables=document.querySelectorAll('.sl-markdown-content table');for(var i=0;i<tables.length;i++){var t=tables[i];if(t.closest&&t.closest('.not-content'))continue;var p=t.parentElement;if(!p||(p.classList&&p.classList.contains('sl-table-scroll')))continue;var cap=t.querySelector&&t.querySelector('caption');var label=cap&&cap.textContent?cap.textContent.trim():'';if(!label){var prev=t.previousElementSibling;while(prev){var h=(prev.matches&&prev.matches('h2,h3,h4,h5,h6'))?prev:(prev.querySelector&&prev.querySelector('h2,h3,h4,h5,h6'));if(h&&h.textContent&&h.textContent.trim()){label=h.textContent.trim()+' table';break;}prev=prev.previousElementSibling;}}var wrap=document.createElement('div');wrap.className='sl-table-scroll';wrap.setAttribute('role','region');wrap.setAttribute('tabindex','0');wrap.setAttribute('aria-label',label||'Scrollable table');p.insertBefore(wrap,t);wrap.appendChild(t);}}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',wrapTables);}else{wrapTables();}document.addEventListener('astro:page-load',wrapTables);})();`,
+        },
       ],
     }),
   ],
