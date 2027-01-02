@@ -244,11 +244,11 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "7b6c3ffe3317c2bca232bbc86c78b6b247739c5625b3de3488811edeaffc8772",
+          "hash": "137f2fcdbac7a143ad6cce6f59b5e134fb415f1f196838db8d2e6fb427b3e2f0",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "f91660c76b257e02842dc433d23598f775163f47dfdfdb69f981b35031976ed9",
+          "hash": "8b8c56370e944f22b570b9f8df83d94d3cf0f8612951487b4f68b7bd8851083a",
           "path": ".github/workflows/pages.yml"
         },
         {
@@ -711,7 +711,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "a5f07a4f818edbbe3cb6a182d7fb969920f766e1e898efd1d3e405759953d1cf",
+          "hash": "3828345e6e7599130826db15c02d2efe756eaf7beca4c7fd0eeae4b35671f48b",
           "importNames": [
             {
               "form": "import",
@@ -998,7 +998,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "fb1355c43e5f2f3801b1ef99e36afc4c691bc8795da23cecadd56c95b251a7a7",
+          "hash": "0255ca4def81b4a5b5bc373b5ac28d6ec2e1709ae06c002ba55908599c92deb7",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -3439,7 +3439,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a3fedd709961bca81394685d1cac9f58ff653f00",
+    "commit": "7019ea40a181a4756db2e1ea9c933571a4d976b9",
     "tracked": 158
   },
   "landings": [
