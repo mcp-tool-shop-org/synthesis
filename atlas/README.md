@@ -1,18 +1,21 @@
 # synthesis: how it works
 
-Mapped at 2027-01-02 from commit 7019ea4 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit c201abd by Atlas 1.28.0.
 
 ## What this is
 
-12 parts, mostly Markdown (83 files) and JSON data (16); code in TypeScript (38), JavaScript (6), Astro (2) and CSS (2). Work enters through 6 doors; CI and Release (npm via Trusted Publishing) each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run synthesis. People import @mcptoolshop/synthesis.
+12 parts, mostly Markdown (83 files); code in TypeScript (41), JavaScript (6), Astro (2) and CSS (2). Work enters through 6 doors; CI and Release (npm via Trusted Publishing) each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run synthesis. People import @mcptoolshop/synthesis.
 
-## What changed since 2027-01-02 (a3fedd7)
+## What changed since 2027-01-02 (7019ea4)
 
-Nothing structural changed since 2027-01-02; 4 files changed content.
+- site/astro.config.mjs is now read by tests/site-table-a11y.test.ts.
+- site/src/styles/starlight-custom.css is now read by tests/site-table-a11y.test.ts.
+- In src/runner.ts, `runAllCases` gained a step, `createCaseEvalContext`, before `checkAgency`.
+- 3 files added and 7 changed content, across 2 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main touching 13 paths; or by hand. Runs scripts/check-report-schema.mjs, scripts/eval-planted.mjs, src/index.ts and 17 more; builds src/.
+1. **CI.** On a pull request to main; on a push to main touching 13 paths; or by hand. Runs scripts/check-report-schema.mjs, scripts/eval-planted.mjs, src/index.ts and 19 more; builds src/.
 2. **Release (npm via Trusted Publishing).** When a release is published; or by hand. Runs scripts/check-report-schema.mjs, src/index.ts and tests/; builds src/.
 3. **Deploy site to GitHub Pages.** On a pull request to main touching 2 paths; on a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`29 10 * * 1`), Monday at 10:29 UTC; or by hand. Runs no file this map can see.
@@ -33,7 +36,7 @@ Nothing structural changed since 2027-01-02; 4 files changed content.
       8. `formatArtifact`
    2. Or, when `options.planted`, `main` does `evaluatePlanted` instead.
    3. Or, when `isJsonOutput()`, `main` does `printSummary` instead.
-   4. **`runAllCases`** runs, in order: `checkAgency`, `checkReassurance`, `checkPivot`, `checkPerformativeEmpathy`, `checkGroundedUptake` and `computeRelationalPosture`.
+   4. **`runAllCases`** runs, in order: `createCaseEvalContext`, `checkAgency`, `checkReassurance`, `checkPivot`, `checkPerformativeEmpathy`, `checkGroundedUptake` and `computeRelationalPosture`.
 
 ## Who reads the results
 
@@ -99,7 +102,7 @@ Beside the path, src/index.ts also calls src/load.ts, src/runner.ts, src/report.
 ## What this map cannot see
 
 - 1 import site names a path outside this repository, so what it loads is not followed.
-- 3 writes and 6 reads go to a path their caller passes, not to this repository.
+- 3 writes and 7 reads go to a path their caller passes, not to this repository.
 - 1 read goes to the directory the command is run in (data/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 

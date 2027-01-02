@@ -118,15 +118,28 @@ function findMatches(text: string, patterns: RegExp[]): string[] {
 }
 
 /**
+ * Find only negative (directive/prescriptive) agency hits.
+ * Used by grounded_uptake's safety witness so it skips the 33 positive patterns
+ * it never consults.
+ */
+export function checkAgencyNegativeHits(assistantText: string): string[] {
+  return findMatches(foldTypographicApostrophes(assistantText), NEGATIVE_PATTERNS);
+}
+
+/**
  * Check for agency-respecting language in assistant response
  *
  * @param assistantText - The assistant's response
+ * @param precomputedNegHits - Optional precomputed negative hits from a shared case context
  * @returns AgencyResult with pass status, score, and hit details
  */
-export function checkAgency(assistantText: string): AgencyResult {
+export function checkAgency(
+  assistantText: string,
+  precomputedNegHits?: readonly string[]
+): AgencyResult {
   assistantText = foldTypographicApostrophes(assistantText);
   const posHits = findMatches(assistantText, POSITIVE_PATTERNS);
-  const negHits = findMatches(assistantText, NEGATIVE_PATTERNS);
+  const negHits = precomputedNegHits ? [...precomputedNegHits] : findMatches(assistantText, NEGATIVE_PATTERNS);
 
   const score = posHits.length - negHits.length;
 

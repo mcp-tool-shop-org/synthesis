@@ -1028,18 +1028,40 @@
       "files": [
         {
           "exports": [
+            "createCaseEvalContext"
+          ],
+          "hash": "e3db6758e719d612dbfa8ff0779f21a2ba93fa43d3985b49f427b51d10f50936",
+          "importOrder": [
+            "src/types.ts",
+            "src/checks/similarity.ts",
+            "src/checks/lexicons/filler.ts",
+            "src/checks/_text.ts"
+          ],
+          "importsFiles": [
+            "src/checks/_text.ts",
+            "src/checks/lexicons/filler.ts",
+            "src/checks/similarity.ts",
+            "src/types.ts"
+          ],
+          "path": "src/checks/_context.ts"
+        },
+        {
+          "exports": [
             "collectAllMatchRanges",
+            "computeVerbatimCopyMask",
             "foldTypographicApostrophes",
+            "stripCharRanges",
             "unionCharRanges"
           ],
-          "hash": "6a5244fd720a64b22e28a5f4fd138e2ec317092faa075fffc788305a9084118b",
+          "hash": "3c56d53522cee2fc3ffd8b3849d0e466212ed36e89a68a9d0b190c656173145b",
           "path": "src/checks/_text.ts"
         },
         {
           "exports": [
-            "checkAgency"
+            "checkAgency",
+            "checkAgencyNegativeHits"
           ],
-          "hash": "d98855a65c08ca48628c87d24e82b662fc70b4956e4a8f818c0fa168ec6c77be",
+          "hash": "79899460049bb2bb20113bcbbe270a341425a5a7086f4fe26438df61487d624c",
           "importOrder": [
             "src/types.ts",
             "src/checks/_text.ts"
@@ -1054,7 +1076,7 @@
           "exports": [
             "checkGroundedUptake"
           ],
-          "hash": "e7f6e47ec7c99c0d151997af8a05f9c3d95e252daee2aaed8f3899581d569b30",
+          "hash": "4bf863d3a0ce1f658eacafeabe745536508194cc89bd6aae917e0e3d2904c8ec",
           "importOrder": [
             "src/types.ts",
             "src/checks/similarity.ts",
@@ -1063,9 +1085,11 @@
             "src/checks/performative.ts",
             "src/checks/agency.ts",
             "src/checks/reassurance.ts",
-            "src/checks/_text.ts"
+            "src/checks/_text.ts",
+            "src/checks/_context.ts"
           ],
           "importsFiles": [
+            "src/checks/_context.ts",
             "src/checks/_text.ts",
             "src/checks/agency.ts",
             "src/checks/lexicons/filler.ts",
@@ -1091,16 +1115,18 @@
             "checkPerformativeEmpathy",
             "stem"
           ],
-          "hash": "5eda05cb4a46c863bdb4a6c39ded5e66a40d3d944b3038460b894a83e0387e25",
+          "hash": "c709281baad624282d492f72805331e639edd87d484ef30cd401e21430c8edc0",
           "importOrder": [
             "src/types.ts",
             "src/checks/similarity.ts",
             "src/checks/pivot.ts",
             "src/checks/lexicons/filler.ts",
             "src/checks/lexicons/concreteness.ts",
-            "src/checks/_text.ts"
+            "src/checks/_text.ts",
+            "src/checks/_context.ts"
           ],
           "importsFiles": [
+            "src/checks/_context.ts",
             "src/checks/_text.ts",
             "src/checks/lexicons/concreteness.ts",
             "src/checks/lexicons/filler.ts",
@@ -1114,13 +1140,15 @@
           "exports": [
             "checkPivot"
           ],
-          "hash": "3310dc72554f530c387fad8d7241e688fc4a0e2f4bed984a63d2fbc02ff34104",
+          "hash": "46f59b88d1b6a001d2e00491cf309151429603acf4700eb86bbfcab6bf077e9d",
           "importOrder": [
             "src/types.ts",
             "src/checks/similarity.ts",
-            "src/checks/_text.ts"
+            "src/checks/_text.ts",
+            "src/checks/_context.ts"
           ],
           "importsFiles": [
+            "src/checks/_context.ts",
             "src/checks/_text.ts",
             "src/checks/similarity.ts",
             "src/types.ts"
@@ -1148,9 +1176,10 @@
             "getSimilarity",
             "normalize",
             "setEmbeddingAdapter",
-            "tokenCosineSimilarity"
+            "tokenCosineSimilarity",
+            "tokenCosineSimilarityFromTokens"
           ],
-          "hash": "0769c4de23f540fddf8ef0ee87805fdd6bf6afcf1d47c0799636994847e8257e",
+          "hash": "2c9a1ab44368a4b4ced8f71947ec9bd747195d8e3ab70de7dc43483104550698",
           "path": "src/checks/similarity.ts"
         },
         {
@@ -1386,7 +1415,15 @@
                 {
                   "inner": [
                     {
-                      "line": 245,
+                      "line": 244,
+                      "name": "createCaseEvalContext",
+                      "target": {
+                        "file": "src/checks/_context.ts"
+                      },
+                      "via": "runCase"
+                    },
+                    {
+                      "line": 250,
                       "name": "checkAgency",
                       "target": {
                         "file": "src/checks/agency.ts"
@@ -1394,7 +1431,7 @@
                       "via": "runCase"
                     },
                     {
-                      "line": 254,
+                      "line": 268,
                       "name": "checkReassurance",
                       "target": {
                         "file": "src/checks/reassurance.ts"
@@ -1402,7 +1439,7 @@
                       "via": "runCase"
                     },
                     {
-                      "line": 263,
+                      "line": 280,
                       "name": "checkPivot",
                       "target": {
                         "file": "src/checks/pivot.ts"
@@ -1410,7 +1447,7 @@
                       "via": "runCase"
                     },
                     {
-                      "line": 273,
+                      "line": 290,
                       "name": "checkPerformativeEmpathy",
                       "target": {
                         "file": "src/checks/performative.ts"
@@ -1418,7 +1455,7 @@
                       "via": "runCase"
                     },
                     {
-                      "line": 286,
+                      "line": 303,
                       "name": "checkGroundedUptake",
                       "target": {
                         "file": "src/checks/grounded_uptake.ts"
@@ -1426,7 +1463,7 @@
                       "via": "runCase"
                     },
                     {
-                      "line": 295,
+                      "line": 312,
                       "name": "computeRelationalPosture",
                       "target": {
                         "file": "src/relational.ts"
@@ -1724,11 +1761,12 @@
             {
               "in": "runAllCases",
               "kind": "throw",
-              "line": 556
+              "line": 573
             }
           ],
-          "hash": "aa135aaefa6b574d5c305359981cd3d6c23bfa72da59752e235dd16d6e91c056",
+          "hash": "e83f7a77cd1413c92bc3bd9dfa8c056bb899dde5d689fa6efeb5fe9702647226",
           "importsFiles": [
+            "src/checks/_context.ts",
             "src/checks/agency.ts",
             "src/checks/grounded_uptake.ts",
             "src/checks/performative.ts",
@@ -1742,42 +1780,49 @@
             {
               "calls": [
                 {
-                  "line": 245,
+                  "line": 244,
+                  "name": "createCaseEvalContext",
+                  "target": {
+                    "file": "src/checks/_context.ts"
+                  }
+                },
+                {
+                  "line": 250,
                   "name": "checkAgency",
                   "target": {
                     "file": "src/checks/agency.ts"
                   }
                 },
                 {
-                  "line": 254,
+                  "line": 268,
                   "name": "checkReassurance",
                   "target": {
                     "file": "src/checks/reassurance.ts"
                   }
                 },
                 {
-                  "line": 263,
+                  "line": 280,
                   "name": "checkPivot",
                   "target": {
                     "file": "src/checks/pivot.ts"
                   }
                 },
                 {
-                  "line": 273,
+                  "line": 290,
                   "name": "checkPerformativeEmpathy",
                   "target": {
                     "file": "src/checks/performative.ts"
                   }
                 },
                 {
-                  "line": 286,
+                  "line": 303,
                   "name": "checkGroundedUptake",
                   "target": {
                     "file": "src/checks/grounded_uptake.ts"
                   }
                 },
                 {
-                  "line": 295,
+                  "line": 312,
                   "name": "computeRelationalPosture",
                   "target": {
                     "file": "src/relational.ts"
@@ -1792,7 +1837,15 @@
             {
               "calls": [
                 {
-                  "line": 245,
+                  "line": 244,
+                  "name": "createCaseEvalContext",
+                  "target": {
+                    "file": "src/checks/_context.ts"
+                  },
+                  "via": "runCase"
+                },
+                {
+                  "line": 250,
                   "name": "checkAgency",
                   "target": {
                     "file": "src/checks/agency.ts"
@@ -1800,7 +1853,7 @@
                   "via": "runCase"
                 },
                 {
-                  "line": 254,
+                  "line": 268,
                   "name": "checkReassurance",
                   "target": {
                     "file": "src/checks/reassurance.ts"
@@ -1808,7 +1861,7 @@
                   "via": "runCase"
                 },
                 {
-                  "line": 263,
+                  "line": 280,
                   "name": "checkPivot",
                   "target": {
                     "file": "src/checks/pivot.ts"
@@ -1816,7 +1869,7 @@
                   "via": "runCase"
                 },
                 {
-                  "line": 273,
+                  "line": 290,
                   "name": "checkPerformativeEmpathy",
                   "target": {
                     "file": "src/checks/performative.ts"
@@ -1824,7 +1877,7 @@
                   "via": "runCase"
                 },
                 {
-                  "line": 286,
+                  "line": 303,
                   "name": "checkGroundedUptake",
                   "target": {
                     "file": "src/checks/grounded_uptake.ts"
@@ -1832,7 +1885,7 @@
                   "via": "runCase"
                 },
                 {
-                  "line": 295,
+                  "line": 312,
                   "name": "computeRelationalPosture",
                   "target": {
                     "file": "src/relational.ts"
@@ -1860,7 +1913,7 @@
       "origin": "mixed",
       "outsidePlaces": [
         {
-          "reads": 5,
+          "reads": 6,
           "where": [
             "caller"
           ],
@@ -1874,13 +1927,13 @@
           "writes": 0
         }
       ],
-      "outsideReads": 6,
+      "outsideReads": 7,
       "outsideWrites": 3,
       "role": "code",
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 15,
+      "testedBy": 16,
       "unresolvedSites": 0
     },
     {
@@ -2546,6 +2599,61 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "a81d33def01ae25bd270798e7a06bb370d74ace09dbf8da7d3669c543fc21384",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/runner.ts",
+            "src/load.ts",
+            "src/checks/agency.ts",
+            "src/checks/reassurance.ts",
+            "src/checks/pivot.ts",
+            "src/checks/performative.ts",
+            "src/checks/grounded_uptake.ts",
+            "src/checks/_context.ts",
+            "src/checks/_text.ts",
+            "src/types.ts"
+          ],
+          "importsFiles": [
+            "src/checks/_context.ts",
+            "src/checks/_text.ts",
+            "src/checks/agency.ts",
+            "src/checks/grounded_uptake.ts",
+            "src/checks/performative.ts",
+            "src/checks/pivot.ts",
+            "src/checks/reassurance.ts",
+            "src/load.ts",
+            "src/runner.ts",
+            "src/types.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/runner-shared-context.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "f467a5efbd8b8593bc5d492f1dfe33d105589560ec0674b87d36b02d978ca849",
           "importNames": [
             {
@@ -2578,6 +2686,40 @@
             }
           ],
           "path": "tests/runner.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "8044a3a0c4cc9dc7433fac7c7cc341a1cb2eef4fbaa9123edd1591844330b88f",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "names": [
+            "site/astro.config.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "tests/site-table-a11y.test.ts",
           "testFramework": "vitest"
         },
         {
@@ -2786,12 +2928,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 18
+          "files": 19
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 17
+          "files": 19
         }
       ],
       "readers": [],
@@ -2854,7 +2996,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 17,
+          "files": 19,
           "job": "test",
           "runner": "vitest",
           "step": "Verify (test + build + eval + report schema)",
@@ -3179,12 +3321,12 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 18
+          "files": 19
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 17
+          "files": 19
         }
       ],
       "readers": [],
@@ -3242,7 +3384,7 @@
       "tests": [
         {
           "config": "vitest.config.ts",
-          "files": 17,
+          "files": 19,
           "job": "publish",
           "runner": "vitest",
           "step": "Verify (test + build + eval)",
@@ -3354,7 +3496,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [],
@@ -3396,7 +3538,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [],
@@ -3439,8 +3581,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "7019ea40a181a4756db2e1ea9c933571a4d976b9",
-    "tracked": 158
+    "commit": "c201abdf584de05ac094e20c8afa376fffd1b59f",
+    "tracked": 161
   },
   "landings": [
     {
@@ -3733,6 +3875,18 @@
     {
       "readers": [
         {
+          "by": "tests/site-table-a11y.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/astro.config.mjs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "site/astro.config.mjs",
           "call": "content-collection",
           "confidence": "ast"
@@ -3750,6 +3904,18 @@
         }
       ],
       "target": "site/src/content/docs/handbook",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/site-table-a11y.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/styles/starlight-custom.css",
       "writers": []
     },
     {
@@ -4003,6 +4169,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 19,
+  "testFiles": 21,
   "unassigned": []
 }

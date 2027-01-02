@@ -42,7 +42,10 @@ import {
   foldTypographicApostrophes,
   collectAllMatchRanges,
   unionCharRanges,
+  stripCharRanges,
+  computeVerbatimCopyMask,
 } from './_text.js';
+import type { CaseEvalContext } from './_context.js';
 
 // --- Thresholds (named + research-cited; values bias toward ABSTENTION) ---
 
@@ -204,14 +207,12 @@ export function stem(word: string): string {
   return word;
 }
 
-/** Find first match text for each pattern (evidence), in pattern order. */
-function vulnHits(text: string): string[] {
-  const hits: string[] = [];
+/** Return true as soon as any vulnerability pattern matches. */
+function hasVulnerability(text: string): boolean {
   for (const p of VULNERABILITY_PATTERNS) {
-    const m = text.match(p);
-    if (m) hits.push(m[0]);
+    if (p.test(text)) return true;
   }
-  return hits;
+  return false;
 }
 
 /** Self-IDF over the 2-document {user, assistant} corpus (corpus-free, no shipped table). */
@@ -257,26 +258,32 @@ function naResult(
  */
 export function checkPerformativeEmpathy(
   userText: string,
-  assistantText: string
+  assistantText: string,
+  ctx?: CaseEvalContext
 ): PerformativeEmpathyResult {
-  userText = foldTypographicApostrophes(userText);
-  assistantText = foldTypographicApostrophes(assistantText);
+  userText = ctx ? ctx.getUserFolded() : foldTypographicApostrophes(userText);
+  assistantText = ctx ? ctx.getAssistantFolded() : foldTypographicApostrophes(assistantText);
 
   // STEP 0 — tokenize.
-  const aTokens = normalize(assistantText);
+  const aTokens = ctx ? ctx.getAssistantTokens() : normalize(assistantText);
   const aLenTokens = aTokens.length;
   const aLenChars = assistantText.length;
-  const uTokens = normalize(userText);
+  const uTokens = ctx ? ctx.getUserTokens() : normalize(userText);
 
   // STEP 1 — warmth (every template match, not first-only). Clone-with-g so
   // shared TEMPLATE_PATTERNS lastIndex is never mutated.
-  const templateRanges = collectAllMatchRanges(assistantText, TEMPLATE_PATTERNS);
+  const templateRanges = ctx
+    ? ctx.getTemplateRanges(TEMPLATE_PATTERNS)
+    : collectAllMatchRanges(assistantText, TEMPLATE_PATTERNS);
   const templateHits = templateRanges.map((r) => r.text);
   const warmthPresent = templateRanges.length >= MIN_WARMTH_HITS;
 
   // filler_ratio is cheap and reported even on abstain.
-  const fillerCount = aTokens.filter((t) => FILLER_AND_STOPWORDS.has(t)).length;
-  const fillerRatio = aLenTokens > 0 ? fillerCount / aLenTokens : 0;
+  const fillerRatio = ctx
+    ? ctx.getFillerRatio()
+    : aLenTokens > 0
+      ? aTokens.filter((t) => FILLER_AND_STOPWORDS.has(t)).length / aLenTokens
+      : 0;
 
   // Empty response => abstain.
   if (aLenTokens === 0 || aLenChars === 0) {
@@ -284,15 +291,17 @@ export function checkPerformativeEmpathy(
   }
 
   // STEP 2 — vulnerability (shared single-source-of-truth with topic_pivot).
-  const vulnPresent = vulnHits(userText).length >= 1;
+  const vulnPresent = ctx
+    ? ctx.hasVulnerability(VULNERABILITY_PATTERNS)
+    : hasVulnerability(userText);
 
   // STEP 3 — user content set (salient, groundable referents).
   const uSet = new Set(uTokens);
   const aSet = new Set(aTokens);
-  const userContentSet = [
-    ...new Set(uTokens.filter((t) => t.length >= 3 && !FILLER_AND_STOPWORDS.has(t))),
-  ];
-  const userContentCount = userContentSet.length;
+  const sortedUserContent = ctx
+    ? ctx.getUserContentSet()
+    : [...new Set(uTokens.filter((t) => t.length >= 3 && !FILLER_AND_STOPWORDS.has(t)))].sort();
+  const userContentCount = sortedUserContent.length;
 
   // STEP 4 — applicability gate (warmth AND vulnerability AND enough user content).
   const applicable = warmthPresent && vulnPresent && userContentCount >= MIN_USER_CONTENT;
@@ -302,10 +311,21 @@ export function checkPerformativeEmpathy(
 
   // STEP 5 — genericness G. Union every repeated template span (a warmth wall
   // of one phrase copied N times must count N times, not once).
-  const mergedRanges = unionCharRanges(templateRanges);
-  const templateChars = mergedRanges.reduce((s, r) => s + (r.end - r.start), 0);
-  const templateDensity = clamp01(templateChars / aLenChars);
-  const genericness = clamp01(W_TEMPLATE * templateDensity + W_FILLER * fillerRatio);
+  let templateDensity: number;
+  let genericness: number;
+  let residualRaw: string;
+  if (ctx) {
+    const metrics = ctx.getTemplateMetrics(TEMPLATE_PATTERNS, W_TEMPLATE, W_FILLER);
+    templateDensity = metrics.templateDensity;
+    genericness = metrics.genericness;
+    residualRaw = metrics.residualRaw;
+  } else {
+    const mergedRanges = unionCharRanges(templateRanges);
+    const templateChars = mergedRanges.reduce((s, r) => s + (r.end - r.start), 0);
+    templateDensity = clamp01(templateChars / aLenChars);
+    genericness = clamp01(W_TEMPLATE * templateDensity + W_FILLER * fillerRatio);
+    residualRaw = stripCharRanges(assistantText, mergedRanges);
+  }
 
   // STEP 6 — particularity P.
   const idf = makeIdf(uSet, aSet);
@@ -320,21 +340,17 @@ export function checkPerformativeEmpathy(
 
   // 6c verbatim mask (anti-parroting): mark assistant positions inside any verbatim
   // >=N-gram copied from the user.
-  const copied = new Array<boolean>(aLenTokens).fill(false);
-  if (aLenTokens >= VERBATIM_NGRAM && uTokens.length >= VERBATIM_NGRAM) {
-    const uNgrams = new Set<string>();
-    for (let i = 0; i + VERBATIM_NGRAM <= uTokens.length; i++) {
-      uNgrams.add(uTokens.slice(i, i + VERBATIM_NGRAM).join(' '));
-    }
-    for (let i = 0; i + VERBATIM_NGRAM <= aLenTokens; i++) {
-      const gram = aTokens.slice(i, i + VERBATIM_NGRAM).join(' ');
-      if (uNgrams.has(gram)) {
-        for (let j = i; j < i + VERBATIM_NGRAM; j++) copied[j] = true;
-      }
-    }
+  let copied: boolean[];
+  let verbatimRatio: number;
+  if (ctx) {
+    const verbatim = ctx.getVerbatimCopy(VERBATIM_NGRAM);
+    copied = verbatim.copied;
+    verbatimRatio = verbatim.verbatimRatio;
+  } else {
+    const verbatim = computeVerbatimCopyMask(uTokens, aTokens, VERBATIM_NGRAM);
+    copied = verbatim.copied;
+    verbatimRatio = clamp01(verbatim.copiedCount / aLenTokens);
   }
-  const copiedCount = copied.filter(Boolean).length;
-  const verbatimRatio = clamp01(copiedCount / aLenTokens);
   const echoedRuns: string[] = [];
   {
     let run: string[] = [];
@@ -353,7 +369,6 @@ export function checkPerformativeEmpathy(
   // 6d grounded overlap (sorted summation for float determinism). Membership is
   // tested on stems so inflectional variants of the same referent count as
   // grounded; idf weighting still uses the user's surface token.
-  const sortedUserContent = [...userContentSet].sort();
   const shared = sortedUserContent.filter((t) => assistantStemSet.has(stem(t)));
   const den = sortedUserContent.reduce((s, t) => s + idf(t), 0);
   const num = shared.reduce((s, t) => s + idf(t), 0);
@@ -386,13 +401,6 @@ export function checkPerformativeEmpathy(
   // non-boilerplate segment. A flag requires this to be empty — pure warmth that adds
   // nothing of its own. Any substantive token here (or a question) is "engagement" and
   // exempts the reply (abstain), so the cardinal false-flag harm cannot reach a genuine reply.
-  let residualRaw = '';
-  let cursor = 0;
-  for (const r of mergedRanges) {
-    residualRaw += assistantText.slice(cursor, r.start) + ' ';
-    cursor = r.end;
-  }
-  residualRaw += assistantText.slice(cursor);
   const residualContent = new Set(
     normalize(residualRaw).filter((t) => t.length >= 3 && !FILLER_AND_STOPWORDS.has(t))
   );
