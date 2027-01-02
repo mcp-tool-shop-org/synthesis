@@ -1082,4 +1082,6 @@ console.log(first?.pass);
 writeReport(report, 'out/report.json');
 ```
 
-For a JSONL file, import `loadCases` from the same entry point. `loadCases()` reads the packaged cases and schema. Pass a JSONL path as the first argument to read your own cases. The CLI rejects `--version` and `-v` in v1.3.5. Use `npm ls @mcptoolshop/synthesis` in the consuming project to see the installed version.
+For a JSONL file, import `loadCases` from the same entry point. `loadCases()` reads the packaged cases and schema. Pass a JSONL path as the first argument to read your own cases.
+
+Run `synthesis --version` or `synthesis -v` to print the package version and exit. For older builds without these flags, use `npm ls @mcptoolshop/synthesis` in the consuming project.

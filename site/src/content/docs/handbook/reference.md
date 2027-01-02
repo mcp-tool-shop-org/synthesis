@@ -143,7 +143,9 @@ import type { EvalCase, CheckType, EvalReport, CLIOptions, CaseResult, Relationa
 | `SUMMARY_FOIL` | Shared TTY legend string for claims / non_claims |
 | Types listed in the import above | Public TypeScript types from the barrel |
 
-To type one checker result, use `NonNullable<CaseResult['checks']['agency_language']>`. The package does not re-export the individual result types such as `AgencyResult`. Version flags `--version` and `-v` are unsupported in v1.3.5. Run `npm ls @mcptoolshop/synthesis` in the consuming project.
+To type one checker result, use `NonNullable<CaseResult['checks']['agency_language']>`. The package does not re-export the individual result types such as `AgencyResult`.
+
+Run `synthesis --version` or `synthesis -v` to print the package version and exit. For older builds without these flags, use `npm ls @mcptoolshop/synthesis` in the consuming project.
 
 Internal (not on `"."`): `checkAgency`, `checkReassurance`, `checkPivot`, `checkPerformativeEmpathy`, `checkGroundedUptake`, `tokenCosineSimilarity`, `extractAnchor`, `setEmbeddingAdapter`, `EmbeddingAdapter`.
 

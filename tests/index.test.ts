@@ -75,6 +75,16 @@ describe('CLI Tests', () => {
   });
 
   describe('Argument Parsing', () => {
+    it.each(['--version', '-v'])('prints only the package version for %s from another directory', async flag => {
+      const { version } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
+      writeFileSync(join(TEST_DIR, 'package.json'), JSON.stringify({ version: '0.0.0-local' }));
+      const result = await runCLI([flag], {}, TEST_DIR);
+      expect(result.code).toBe(0);
+      expect(result.stdout).toBe(version + '\n');
+      expect(result.stderr).toBe('');
+      expect(existsSync(TEST_OUT)).toBe(false);
+    });
+
     it('pins schema, CLI entry, and spawn cwd to the test-file repo root', () => {
       const relSchema = relative(REPO_ROOT, REAL_SCHEMA);
       const relCli = relative(REPO_ROOT, CLI_ENTRY);
