@@ -91,6 +91,7 @@ Options:
   --explain          Extra foil: dump per-case claims and non_claims
   --no-color         Disable ANSI color (also honors NO_COLOR)
   --planted          Inverted oracle on the planted-RED pack (GREEN planted row = exit 1)
+  --version, -v      Print the installed package version and exit
   --help, -h         Show help message
 ```
 
@@ -156,13 +157,14 @@ The report envelope is closed by [`schemas/eval_report.schema.json`](schemas/eva
 ```js
 import {
   loadCases,
+  evaluatePlanted,
   runAllCases,
   writeReport,
   computeRelationalPosture,
 } from '@mcptoolshop/synthesis';
 ```
 
-Public value exports: `loadCases`, `validateCase`, `runCase`, `runAllCases`, `writeReport`, `printSummary`, `formatArtifact`, `computeRelationalPosture`, `SUMMARY_FOIL`. Named checkers (`checkAgency`, `checkPivot`, …) are **internal** — do not import them from `"."`.
+Public value exports: `loadCases`, `validateCase`, `evaluatePlanted`, `runCase`, `runAllCases`, `writeReport`, `printSummary`, `formatArtifact`, `computeRelationalPosture`, `SUMMARY_FOIL`. Named checkers (`checkAgency`, `checkPivot`, …) are **internal** — do not import them from `"."`.
 
 ---
 
@@ -386,7 +388,7 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 | E. Identity (soft) | 10 |
 | **Overall** | **50/50** |
 
-> All gates PASS. `package.json` is `1.3.2`. Release ships to npm via Trusted Publishing (OIDC).
+> All gates PASS. `package.json` is `1.3.5`. Release ships to npm via Trusted Publishing (OIDC).
 
 > Full audit: [SHIP_GATE.md](SHIP_GATE.md) · [SCORECARD.md](SCORECARD.md)
 

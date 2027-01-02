@@ -12,6 +12,7 @@ import * as barrel from '../src/index.ts';
 const LOCKED_VALUE_EXPORTS = [
   'loadCases',
   'validateCase',
+  'evaluatePlanted',
   'runCase',
   'runAllCases',
   'writeReport',

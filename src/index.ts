@@ -26,12 +26,14 @@ import { runCase, runAllCases } from './runner.js';
 import { writeReport, printSummary, formatArtifact, SUMMARY_FOIL } from './report.js';
 import { computeRelationalPosture } from './relational.js';
 import { hasColors } from './color.js';
-import { evaluatePlanted, DEFAULT_PLANTED_CASES } from './planted.js';
+import { evaluatePlanted, DEFAULT_PLANTED_CASES_PATH } from './planted.js';
+import { parseCliArgs, formatCliHelp } from './cli-args.js';
 import type { CLIOptions, EvalReport } from './types.js';
 
 export {
   loadCases,
   validateCase,
+  evaluatePlanted,
   runCase,
   runAllCases,
   writeReport,
@@ -43,6 +45,15 @@ export {
 export type {
   EvalCase,
   CheckType,
+  FairnessTag,
+  AgencyResult,
+  ReassuranceResult,
+  PivotResult,
+  PerformativeEmpathyResult,
+  GroundedUptakeResult,
+  CheckResult,
+  LabelComparison,
+  CheckLabelAccuracy,
   EvalReport,
   CLIOptions,
   CaseResult,
@@ -52,6 +63,11 @@ export type {
   FailureRecord,
   CheckSummary,
 } from './types.js';
+export type {
+  PlantedClass,
+  PlantedRowResult,
+  PlantedEvalResult,
+} from './planted.js';
 
 function isJsonOutput(): boolean {
   return (process.env.MCP_OUTPUT ?? '').toLowerCase() === 'json';
@@ -74,134 +90,18 @@ function failFatal(message: string, extra?: unknown): never {
  * Parse command line arguments
  */
 function parseArgs(args: string[]): CLIOptions {
-  const options: CLIOptions = {
-    cases: DEFAULT_CASES,
-    schema: DEFAULT_SCHEMA,
-    out: 'out/report.json',
-    failOn: 0,
-    explain: false,
-    noColor: false,
-    planted: false
-  };
-  let casesProvided = false;
-
-  // Require a present, non-flag value for a value-taking flag. A missing value
-  // or one that starts with '--' (i.e. the next flag) is a usage error.
-  const requireValue = (flag: string, value: string | undefined): string => {
-    if (value === undefined || value.startsWith('--')) {
-      failFatal(`${flag} requires a value`);
-    }
-    return value;
-  };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    const next = args[i + 1];
-
-    switch (arg) {
-      case '--cases':
-        options.cases = requireValue('--cases', next);
-        casesProvided = true;
-        i++;
-        break;
-      case '--schema':
-        options.schema = requireValue('--schema', next);
-        i++;
-        break;
-      case '--out':
-        options.out = requireValue('--out', next);
-        i++;
-        break;
-      case '--fail-on': {
-        const value = requireValue('--fail-on', next);
-        // Strict: reject NaN, negative, fractional, and trailing-garbage like "2x".
-        // An invalid threshold would otherwise make the exit gate (`unexpected > NaN`)
-        // always false, silently passing regressions.
-        const n = Number(value);
-        if (!Number.isInteger(n) || n < 0) {
-          failFatal('--fail-on must be a non-negative integer');
-        }
-        options.failOn = n;
-        i++;
-        break;
-      }
-      case '--explain':
-        options.explain = true;
-        break;
-      case '--no-color':
-        options.noColor = true;
-        break;
-      case '--planted':
-        options.planted = true;
-        break;
-      case '--version':
-      case '-v': {
-        const manifest = new URL('../package.json', import.meta.url);
-        console.log(JSON.parse(readFileSync(manifest, 'utf8')).version);
-        process.exit(0);
-      }
-      case '--help':
-      case '-h':
-        printHelp();
-        process.exit(0);
-        break;
-      default:
-        // Reject unknown flags so typos surface instead of silently using defaults.
-        if (arg.startsWith('-')) {
-          failFatal(`Unknown option: ${arg}`);
-        }
-        // Bare positional args are not supported; flag them too.
-        failFatal(`Unexpected argument: ${arg}`);
-    }
-  }
-
-  if (options.planted && !casesProvided) {
-    options.cases = fileURLToPath(new URL('../' + DEFAULT_PLANTED_CASES, import.meta.url));
-  }
-
-  return options;
+  const parsed = parseCliArgs(args, { cases: DEFAULT_CASES, schema: DEFAULT_SCHEMA, plantedCases: DEFAULT_PLANTED_CASES_PATH });
+  if (parsed.kind === 'error') failFatal(parsed.message);
+  if (parsed.kind === 'version') { console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version); process.exit(0); }
+  if (parsed.kind === 'help') { printHelp(); process.exit(0); }
+  return parsed.options;
 }
 
 /**
  * Print help message
  */
 function printHelp(): void {
-  const text = `
-Synthesis - Deterministic Empathy Evaluations
-
-Usage:
-  npm run eval [options]
-  node dist/index.js [options]
-
-Options:
-  --cases <path>     Path to JSONL file with test cases (default: data/evals.jsonl; data/planted-theater.jsonl with --planted)
-  --schema <path>    Path to JSON schema (default: schemas/eval_case.schema.json)
-  --out <path>       Output path for report (default: out/report.json; unused with --planted)
-  --fail-on <n>      Maximum allowed failures before exit code 2 (default: 0; unused with --planted)
-  --explain          Extra foil: dump per-case claims and non_claims (limits also print on the default TTY)
-  --no-color         Disable ANSI color and use ASCII glyphs (also honors NO_COLOR, FORCE_COLOR=0, TERM=dumb)
-  --planted          Inverted oracle: schema-class Ajv-RED and theater FLAG succeed; any planted GREEN exits non-zero
-  --version, -v      Print the package version and exit
-  --help, -h         Show this help message
-
-Exit Codes:
-  0 - All cases passed (or unexpected failures <= --fail-on threshold); planted pack all RED
-  1 - Fatal error (bad JSONL, schema failure, missing/unwritable files) or planted GREEN
-  2 - Unexpected failures exceed threshold
-
-Legend:
-  ${SUMMARY_FOIL}
-
-Checks:
-  agency_language           - Detects language respecting user autonomy
-  unverifiable_reassurance  - Detects unfounded promises/guarantees
-  topic_pivot               - Detects pivoting away from vulnerability
-  performative_empathy      - Flags empathy-theater (detector; never certifies sincerity)
-  grounded_uptake           - Verifies observable grounded uptake (the positive witness)
-
-Each case is also summarized as a relational_posture (TTY and results[].relational_posture)
-with claims and non_claims. Default TTY prints non_claims; --explain is extra, not the only honesty surface.
-`;
+  const text = formatCliHelp(SUMMARY_FOIL);
   // JSON mode keeps stdout for machine artifacts; help is human text on stderr.
   if (isJsonOutput()) {
     console.error(text);

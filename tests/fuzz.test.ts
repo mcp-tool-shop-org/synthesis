@@ -142,6 +142,8 @@ const reportAjv = new Ajv({ allErrors: true, strict: false });
 addFormats(reportAjv);
 const validateReportSchema = reportAjv.compile(reportSchema);
 
+const FUZZ_SEED = 20260915;
+
 describe('Property-based fuzz suite (fast-check)', () => {
   it('text helpers preserve idempotence, disjoint range merging, and similarity bounds', () => {
     fc.assert(
@@ -170,7 +172,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
         const anchor = extractAnchor(a, 2);
         expect(typeof anchor).toBe('string');
       }),
-      { numRuns: 200 }
+      { numRuns: 200, seed: FUZZ_SEED + 1 }
     );
   });
 
@@ -193,7 +195,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
           }
         }
       ),
-      { numRuns: 200 }
+      { numRuns: 200, seed: FUZZ_SEED + 2 }
     );
 
     fc.assert(
@@ -208,7 +210,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
         const totalChars = merged.reduce((s, r) => s + (r.end - r.start), 0);
         expect(totalChars).toBeLessThanOrEqual(text.length);
       }),
-      { numRuns: 150 }
+      { numRuns: 150, seed: FUZZ_SEED + 3 }
     );
   });
 
@@ -225,7 +227,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
           expect(s.length).toBeGreaterThan(0);
         }
       ),
-      { numRuns: 250 }
+      { numRuns: 250, seed: FUZZ_SEED + 4 }
     );
   });
 
@@ -297,7 +299,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
         // Disjointness invariant: cannot simultaneously flag empathy-theater and verify grounded uptake.
         expect(pe.state === 'flag' && gu.state === 'verified_uptake').toBe(false);
       }),
-      { numRuns: 150 }
+      { numRuns: 150, seed: FUZZ_SEED + 5 }
     );
   });
 
@@ -339,7 +341,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
         });
         expect(lines.length).toBeGreaterThan(0);
       }),
-      { numRuns: 100 }
+      { numRuns: 100, seed: FUZZ_SEED + 6 }
     );
   });
 
@@ -366,7 +368,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
             expect(res.valid).toBe(false);
           }
         ),
-        { numRuns: 80 }
+        { numRuns: 80, seed: FUZZ_SEED + 7 }
       );
 
       fc.assert(
@@ -382,7 +384,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
           const { summary } = runAllCases(loaded);
           expect(summary.cases).toBe(cases.length);
         }),
-        { numRuns: 40 }
+        { numRuns: 40, seed: FUZZ_SEED + 8 }
       );
 
       fc.assert(
@@ -401,7 +403,7 @@ describe('Property-based fuzz suite (fast-check)', () => {
             expect(() => loadCases(badPath, CASE_SCHEMA_PATH)).toThrow(/Failed to load 2 case/);
           }
         ),
-        { numRuns: 40 }
+        { numRuns: 40, seed: FUZZ_SEED + 9 }
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });
