@@ -19,7 +19,7 @@
  */
 
 import { resolve } from 'node:path';
-import { realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DEFAULT_CASES, DEFAULT_SCHEMA, loadCases, validateCase } from './load.js';
 import { runCase, runAllCases } from './runner.js';
@@ -134,6 +134,12 @@ function parseArgs(args: string[]): CLIOptions {
       case '--planted':
         options.planted = true;
         break;
+      case '--version':
+      case '-v': {
+        const manifest = new URL('../package.json', import.meta.url);
+        console.log(JSON.parse(readFileSync(manifest, 'utf8')).version);
+        process.exit(0);
+      }
       case '--help':
       case '-h':
         printHelp();
@@ -175,6 +181,7 @@ Options:
   --explain          Extra foil: dump per-case claims and non_claims (limits also print on the default TTY)
   --no-color         Disable ANSI color and use ASCII glyphs (also honors NO_COLOR, FORCE_COLOR=0, TERM=dumb)
   --planted          Inverted oracle: schema-class Ajv-RED and theater FLAG succeed; any planted GREEN exits non-zero
+  --version, -v      Print the package version and exit
   --help, -h         Show this help message
 
 Exit Codes:
