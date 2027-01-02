@@ -18,6 +18,7 @@ Options:
   --explain          Include claims and limits for each case
   --no-color         Use ASCII glyphs and disable ANSI color
   --planted          Run the inverted checks on data/planted-theater.jsonl
+  --version, -v      Print the package version and exit
   --help, -h         Show help message
 ```
 
@@ -119,6 +120,7 @@ The public specifier is `@mcptoolshop/synthesis` — the package barrel (`"."`) 
 import {
   loadCases,
   validateCase,
+  evaluatePlanted,
   runCase,
   runAllCases,
   writeReport,
@@ -127,13 +129,37 @@ import {
   computeRelationalPosture,
   SUMMARY_FOIL,
 } from '@mcptoolshop/synthesis';
-import type { EvalCase, CheckType, EvalReport, CLIOptions, CaseResult, RelationalPosture, RelationalPostureResult, ReportSummary, FailureRecord, CheckSummary } from '@mcptoolshop/synthesis';
+import type {
+  EvalCase,
+  CheckType,
+  FairnessTag,
+  AgencyResult,
+  ReassuranceResult,
+  PivotResult,
+  PerformativeEmpathyResult,
+  GroundedUptakeResult,
+  CheckResult,
+  LabelComparison,
+  CheckLabelAccuracy,
+  EvalReport,
+  CLIOptions,
+  CaseResult,
+  RelationalPosture,
+  RelationalPostureResult,
+  ReportSummary,
+  FailureRecord,
+  CheckSummary,
+  PlantedClass,
+  PlantedRowResult,
+  PlantedEvalResult,
+} from '@mcptoolshop/synthesis';
 ```
 
 | Export | Purpose |
 |--------|---------|
 | `loadCases(casesPath?, schemaPath?)` | Load JSONL cases. Omit either path to use its packaged default. |
 | `validateCase(evalCase, schemaPath?)` | Validate a single case using the bundled or supplied schema. |
+| `evaluatePlanted(casesPath?, schemaPath?)` | Run the inverted planted-RED oracle against a mixed schema/theater pack. |
 | `runCase(evalCase)` | Run all requested checks on a single eval case |
 | `runAllCases(cases)` | Run all cases and compute aggregate metrics |
 | `writeReport(report, outputPath)` | Write the JSON report to disk |
@@ -141,11 +167,9 @@ import type { EvalCase, CheckType, EvalReport, CLIOptions, CaseResult, Relationa
 | `formatArtifact(report, outputPath)` | Format the report as an MCP-style artifact object |
 | `computeRelationalPosture(checks)` | Compose a case-level posture summary from the other checks' results |
 | `SUMMARY_FOIL` | Shared TTY legend string for claims / non_claims |
-| Types listed in the import above | Public TypeScript types from the barrel |
+| Types listed in the import above | Public TypeScript types from the barrel (including per-checker and planted result types) |
 
-To type one checker result, use `NonNullable<CaseResult['checks']['agency_language']>`. The package does not re-export the individual result types such as `AgencyResult`.
-
-Run `synthesis --version` or `synthesis -v` to print the package version and exit. For older builds without these flags, use `npm ls @mcptoolshop/synthesis` in the consuming project.
+Run `synthesis --version` or `synthesis -v` to print the package version and exit.
 
 Internal (not on `"."`): `checkAgency`, `checkReassurance`, `checkPivot`, `checkPerformativeEmpathy`, `checkGroundedUptake`, `tokenCosineSimilarity`, `extractAnchor`, `setEmbeddingAdapter`, `EmbeddingAdapter`.
 

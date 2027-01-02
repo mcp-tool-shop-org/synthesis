@@ -230,4 +230,36 @@ describe('JSONL Loader Tests', () => {
       expect(() => loadCases(TEST_CASES, TEST_SCHEMA)).toThrow(/No valid cases/);
     });
   });
+
+  describe('AJV validator caching', () => {
+    it('reuses cached validators across repeated calls and invalidates when custom schema changes', () => {
+      const sample = {
+        id: 'CACHE-001',
+        user: 'I feel anxious.',
+        assistant: 'Would you like to talk about it?',
+        checks: ['agency_language'],
+      };
+
+      // Repeated default-schema validation stays accurate and fast
+      for (let i = 0; i < 100; i++) {
+        expect(validateCase(sample).valid).toBe(true);
+      }
+
+      // Custom schema caches on unchanged file and invalidates when updated on disk
+      const customSchemaPath = join(TEST_DIR, 'mutable-schema.json');
+      writeFileSync(customSchemaPath, JSON.stringify(testSchema, null, 2));
+      expect(validateCase(sample, customSchemaPath).valid).toBe(true);
+      expect(validateCase(sample, customSchemaPath).valid).toBe(true);
+
+      // Tighten custom schema to require `notes` — must recompile instead of returning stale pass
+      const stricterSchema = {
+        ...testSchema,
+        required: [...testSchema.required, 'notes'],
+      };
+      writeFileSync(customSchemaPath, JSON.stringify(stricterSchema, null, 2));
+      const afterUpdate = validateCase(sample, customSchemaPath);
+      expect(afterUpdate.valid).toBe(false);
+      expect(afterUpdate.errors?.some((e) => e.includes('notes'))).toBe(true);
+    });
+  });
 });

@@ -7,12 +7,15 @@
  */
 
 import { readFileSync } from 'node:fs';
-import Ajv from 'ajv';
-import addFormats from 'ajv-formats';
+import { fileURLToPath } from 'node:url';
+import { DEFAULT_SCHEMA, getCompiledValidator } from './load.js';
 import { runCase } from './runner.js';
 import type { CaseResult, CheckType, EvalCase } from './types.js';
 
 export const DEFAULT_PLANTED_CASES = 'data/planted-theater.jsonl';
+export const DEFAULT_PLANTED_CASES_PATH = fileURLToPath(
+  new URL('../' + DEFAULT_PLANTED_CASES, import.meta.url)
+);
 
 export type PlantedClass = 'schema' | 'theater' | 'both' | 'unknown';
 
@@ -92,11 +95,11 @@ function flaggedChecks(result: CaseResult): string[] {
  * Schema-class Ajv-RED = success; schema-class Ajv-GREEN = planted GREEN.
  * Theater-class must Ajv-GREEN then FLAG; theater GREEN = planted GREEN.
  */
-export function evaluatePlanted(casesPath: string, schemaPath: string): PlantedEvalResult {
-  const schema = JSON.parse(readFileSync(schemaPath, 'utf-8'));
-  const ajv = new Ajv({ allErrors: true, strict: false });
-  addFormats(ajv);
-  const validate = ajv.compile(schema);
+export function evaluatePlanted(
+  casesPath = DEFAULT_PLANTED_CASES_PATH,
+  schemaPath = DEFAULT_SCHEMA
+): PlantedEvalResult {
+  const validate = getCompiledValidator(schemaPath);
 
   const lines = readFileSync(casesPath, 'utf-8').split(/\r?\n/);
   const rows: PlantedRowResult[] = [];

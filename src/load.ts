@@ -2,9 +2,10 @@
  * JSONL Loader with AJV Schema Validation
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Ajv from 'ajv';
+import Ajv, { type ValidateFunction } from 'ajv';
 import addFormats from 'ajv-formats';
 import type { EvalCase } from './types.js';
 import { useAsciiGlyphs } from './color.js';
@@ -12,23 +13,70 @@ import { useAsciiGlyphs } from './color.js';
 export const DEFAULT_SCHEMA = fileURLToPath(new URL('../schemas/eval_case.schema.json', import.meta.url));
 export const DEFAULT_CASES = fileURLToPath(new URL('../data/evals.jsonl', import.meta.url));
 
-/**
- * Load and validate evaluation cases from a JSONL file.
- * Throws if any line is Ajv-invalid — mixed planted-RED packs must use
- * evaluatePlanted() in planted.ts instead.
- */
-export function loadCases(casesPath = DEFAULT_CASES, schemaPath = DEFAULT_SCHEMA): EvalCase[] {
-  // Load schema.
+const RESOLVED_DEFAULT_SCHEMA = resolve(DEFAULT_SCHEMA);
+
+interface CachedValidator {
+  validate: ValidateFunction;
+  mtimeNs: bigint;
+  size: bigint;
+  ino: bigint;
+}
+
+let defaultSchemaValidator: ValidateFunction | null = null;
+const validatorCache = new Map<string, CachedValidator>();
+
+function compileSchemaFile(resolvedPath: string): ValidateFunction {
   // NOTE: the schema's `additionalProperties: false` is load-bearing for safety:
   // it rejects unexpected keys (e.g. `__proto__`, `constructor`) in untrusted JSONL
   // input, providing prototype-pollution protection at the validation boundary.
-  const schemaContent = readFileSync(schemaPath, 'utf-8');
+  const schemaContent = readFileSync(resolvedPath, 'utf-8');
   const schema = JSON.parse(schemaContent);
-
-  // Set up AJV validator
   const ajv = new Ajv({ allErrors: true, strict: false });
   addFormats(ajv);
-  const validate = ajv.compile(schema);
+  return ajv.compile(schema);
+}
+
+/**
+ * Return a cached AJV validator for `schemaPath`, invalidating automatically
+ * when a custom schema file changes on disk.
+ */
+export function getCompiledValidator(schemaPath = DEFAULT_SCHEMA): ValidateFunction {
+  const resolvedPath = resolve(schemaPath);
+  if (resolvedPath === RESOLVED_DEFAULT_SCHEMA) {
+    if (!defaultSchemaValidator) {
+      defaultSchemaValidator = compileSchemaFile(resolvedPath);
+    }
+    return defaultSchemaValidator;
+  }
+
+  const stat = statSync(resolvedPath, { bigint: true });
+  const cached = validatorCache.get(resolvedPath);
+  if (
+    cached &&
+    cached.mtimeNs === stat.mtimeNs &&
+    cached.size === stat.size &&
+    cached.ino === stat.ino
+  ) {
+    return cached.validate;
+  }
+
+  const validate = compileSchemaFile(resolvedPath);
+  validatorCache.set(resolvedPath, {
+    validate,
+    mtimeNs: stat.mtimeNs,
+    size: stat.size,
+    ino: stat.ino,
+  });
+  return validate;
+}
+
+/**
+ * Load and validate evaluation cases from a JSONL file.
+ * Throws if any line is Ajv-invalid — mixed planted-RED packs must use
+ * evaluatePlanted() instead.
+ */
+export function loadCases(casesPath = DEFAULT_CASES, schemaPath = DEFAULT_SCHEMA): EvalCase[] {
+  const validate = getCompiledValidator(schemaPath);
 
   // Load JSONL file
   const content = readFileSync(casesPath, 'utf-8');
@@ -88,12 +136,7 @@ export function loadCases(casesPath = DEFAULT_CASES, schemaPath = DEFAULT_SCHEMA
  * Validate a single case (useful for testing)
  */
 export function validateCase(evalCase: unknown, schemaPath = DEFAULT_SCHEMA): { valid: boolean; errors?: string[] } {
-  const schemaContent = readFileSync(schemaPath, 'utf-8');
-  const schema = JSON.parse(schemaContent);
-
-  const ajv = new Ajv({ allErrors: true, strict: false });
-  addFormats(ajv);
-  const validate = ajv.compile(schema);
+  const validate = getCompiledValidator(schemaPath);
 
   if (validate(evalCase)) {
     return { valid: true };

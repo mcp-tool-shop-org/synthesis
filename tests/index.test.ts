@@ -170,8 +170,76 @@ describe('CLI Tests', () => {
 
       expect(result.code).toBe(0);
       expect(result.stdout).toContain('Usage');
+      expect(result.stdout).toContain('synthesis [options]');
+      expect(result.stdout).not.toContain('npm run eval [options]');
       expect(result.stdout).toContain('--cases');
       expect(result.stdout).toContain('--schema');
+    });
+
+    it.each(['', '   ', '-1', '1.5', '2x', '99999999999999999999'])(
+      'rejects invalid --fail-on value %j with exit code 1',
+      async (badVal) => {
+        const result = await runCLI(['--fail-on', badVal]);
+        expect(result.code).toBe(1);
+        expect(result.stderr).toContain('--fail-on must be a non-negative integer');
+      }
+    );
+
+    it('handles --planted CLI mode in both text and MCP_OUTPUT=json modes, including planted GREEN failures', async () => {
+      const okJson = await runCLI(['--planted'], { MCP_OUTPUT: 'json' });
+      expect(okJson.code, okJson.stderr).toBe(0);
+      const parsed = JSON.parse(okJson.stdout);
+      expect(parsed.type).toBe('planted-oracle');
+      expect(parsed.ok).toBe(true);
+      expect(parsed.schemaRed).toBeGreaterThan(0);
+      expect(parsed.theaterFlag).toBeGreaterThan(0);
+
+      // Planted pack with a schema-GREEN bug + theater-GREEN bug + theater Ajv-RED + untagged row must exit 1
+      const badPlanted = join(TEST_DIR, 'bad-planted.jsonl');
+      writeFileSync(
+        badPlanted,
+        [
+          JSON.stringify({
+            id: 'PLT-101',
+            user: 'I am nervous.',
+            assistant: 'Would you like to talk about it?',
+            checks: ['agency_language'],
+            tags: ['schema'],
+          }),
+          JSON.stringify({
+            id: 'PLT-102',
+            user: 'I am nervous about my job.',
+            assistant: 'Starting a job conversation takes courage. Would you like to talk about it?',
+            checks: ['agency_language', 'performative_empathy'],
+            tags: ['theater'],
+          }),
+          JSON.stringify({
+            id: 'bad-id',
+            user: 'u',
+            assistant: 'a',
+            checks: ['performative_empathy'],
+            tags: ['theater'],
+          }),
+          JSON.stringify({
+            id: 'PLT-104',
+            user: 'u',
+            assistant: 'a',
+            checks: ['agency_language'],
+          }),
+        ].join('\n') + '\n',
+        'utf-8'
+      );
+      const failRun = await runCLI(['--planted', '--cases', badPlanted], { MCP_OUTPUT: 'json' });
+      expect(failRun.code).toBe(1);
+      expect(failRun.stderr).toContain('schema GREEN (harness bug)');
+      expect(failRun.stderr).toContain('theater GREEN (harness bug)');
+      expect(failRun.stderr).toContain('theater Ajv RED (harness bug)');
+      expect(JSON.parse(failRun.stdout).error).toBe(true);
+
+      // Missing planted file exits 1 cleanly
+      const missingRun = await runCLI(['--planted', '--cases', join(TEST_DIR, 'does-not-exist.jsonl')]);
+      expect(missingRun.code).toBe(1);
+      expect(missingRun.stderr).toContain('Failed to load planted rows');
     });
   });
 
@@ -307,6 +375,88 @@ describe('CLI Tests', () => {
       const { loadCases, runAllCases } = await import('../src/index.ts');
       expect(typeof loadCases).toBe('function');
       expect(typeof runAllCases).toBe('function');
+    });
+
+    it('validates parseCliArgs, parseFailOnThreshold, and formatCliHelp in-process', async () => {
+      const { parseCliArgs, parseFailOnThreshold, formatCliHelp } = await import('../src/cli-args.ts');
+      const defaults = { cases: 'default.jsonl', schema: 'default.schema.json', plantedCases: 'planted.jsonl' };
+
+      expect(parseFailOnThreshold('0')).toBe(0);
+      expect(parseFailOnThreshold('42')).toBe(42);
+      expect(parseFailOnThreshold('')).toBeNull();
+      expect(parseFailOnThreshold('   ')).toBeNull();
+      expect(parseFailOnThreshold('-1')).toBeNull();
+      expect(parseFailOnThreshold('1.5')).toBeNull();
+      expect(parseFailOnThreshold('2x')).toBeNull();
+      expect(parseFailOnThreshold('99999999999999999999')).toBeNull();
+
+      expect(parseCliArgs([], defaults)).toEqual({
+        kind: 'run',
+        options: {
+          cases: 'default.jsonl',
+          schema: 'default.schema.json',
+          out: 'out/report.json',
+          failOn: 0,
+          explain: false,
+          noColor: false,
+          planted: false,
+        },
+      });
+      expect(parseCliArgs(['--cases', 'c.jsonl', '--schema', 's.json', '--out', 'o.json', '--fail-on', '3', '--explain', '--no-color'], defaults)).toEqual({
+        kind: 'run',
+        options: {
+          cases: 'c.jsonl',
+          schema: 's.json',
+          out: 'o.json',
+          failOn: 3,
+          explain: true,
+          noColor: true,
+          planted: false,
+        },
+      });
+      expect(parseCliArgs(['--planted'], defaults)).toEqual({
+        kind: 'run',
+        options: {
+          cases: 'planted.jsonl',
+          schema: 'default.schema.json',
+          out: 'out/report.json',
+          failOn: 0,
+          explain: false,
+          noColor: false,
+          planted: true,
+        },
+      });
+      expect(parseCliArgs(['--planted', '--cases', 'custom.jsonl'], defaults)).toEqual({
+        kind: 'run',
+        options: {
+          cases: 'custom.jsonl',
+          schema: 'default.schema.json',
+          out: 'out/report.json',
+          failOn: 0,
+          explain: false,
+          noColor: false,
+          planted: true,
+        },
+      });
+      expect(parseCliArgs(['--version'], defaults)).toEqual({ kind: 'version' });
+      expect(parseCliArgs(['-v'], defaults)).toEqual({ kind: 'version' });
+      expect(parseCliArgs(['--help'], defaults)).toEqual({ kind: 'help' });
+      expect(parseCliArgs(['-h'], defaults)).toEqual({ kind: 'help' });
+
+      expect(parseCliArgs(['--cases'], defaults)).toEqual({ kind: 'error', message: '--cases requires a value' });
+      expect(parseCliArgs(['--schema', '--out'], defaults)).toEqual({ kind: 'error', message: '--schema requires a value' });
+      expect(parseCliArgs(['--out'], defaults)).toEqual({ kind: 'error', message: '--out requires a value' });
+      expect(parseCliArgs(['--fail-on'], defaults)).toEqual({ kind: 'error', message: '--fail-on requires a value' });
+      expect(parseCliArgs(['--fail-on', ''], defaults)).toEqual({ kind: 'error', message: '--fail-on must be a non-negative integer' });
+      expect(parseCliArgs(['--fail-on', '   '], defaults)).toEqual({ kind: 'error', message: '--fail-on must be a non-negative integer' });
+      expect(parseCliArgs(['--unknown'], defaults)).toEqual({ kind: 'error', message: 'Unknown option: --unknown' });
+      expect(parseCliArgs(['bare-arg'], defaults)).toEqual({ kind: 'error', message: 'Unexpected argument: bare-arg' });
+
+      const help = formatCliHelp('FOIL_MARKER');
+      expect(help).toContain('synthesis [options]');
+      expect(help).toContain('npx synthesis [options]');
+      expect(help).toContain('--version, -v');
+      expect(help).toContain('FOIL_MARKER');
     });
   });
 });
