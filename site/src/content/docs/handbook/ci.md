@@ -7,7 +7,18 @@ sidebar:
 
 Synthesis is designed to drop into CI pipelines. Deterministic results, structured reports, and meaningful exit codes make it straightforward to gate deployments on empathy quality.
 
-## Basic GitHub Actions workflow
+## Evaluate your application's cases
+
+Install `@mcptoolshop/synthesis` as a development dependency and commit the npm lockfile. After checkout and Node.js 22 setup, run these steps with your own JSONL file.
+
+```yaml
+- run: npm ci
+- run: npx synthesis --cases my_cases.jsonl --out out/report.json
+```
+
+## Verify the Synthesis source repository
+
+The workflow below uses scripts defined in Synthesis's own `package.json`.
 
 ```yaml
 name: Empathy Eval
@@ -33,26 +44,25 @@ jobs:
       - run: npm run eval:planted    # inverted; data/planted-theater.jsonl must stay RED
 ```
 
-The verify step (test + build + eval) stays GREEN on `data/evals.jsonl` and exits with code `2` if `unexpected_failures > 0`, which fails the CI job. Expected failures (negative examples) do not affect the exit code.
+`npm run verify` runs the tests, build, standard eval and report schema check. The standard eval exits 2 if unexpected failures exceed the threshold, including negative examples that unexpectedly pass.
 
 `npm run eval:planted` is inverted CI against `data/planted-theater.jsonl`: it must exit non-zero if any planted row is GREEN. Do **not** mix planted RED rows into `data/evals.jsonl`.
 
 ## Failure threshold
 
-During early development, you may want to allow some failures while you improve coverage:
+From a built source checkout, use the following command to allow up to three unexpected failures. In your own project, pass `--fail-on 3` to `npx synthesis` with your cases.
 
 ```bash
 node dist/index.js --fail-on 3
 ```
 
-This allows up to 3 unexpected failures before the exit code flips to `2`.
+The fourth unexpected failure triggers exit `2`.
 
 ## Report artifacts
 
-Upload the JSON report as a CI artifact for post-run analysis:
+Append this step after evaluation.
 
 ```yaml
-- run: npm run eval
 - uses: actions/upload-artifact@v4
   if: always()
   with:
@@ -60,12 +70,12 @@ Upload the JSON report as a CI artifact for post-run analysis:
     path: out/report.json
 ```
 
-The `if: always()` ensures the report is uploaded even when the eval fails — which is exactly when you need it most.
+The upload step runs even after exit 2. A fatal input error can prevent report creation.
 
 ## Exit codes
 
 | Code | Meaning |
 |------|---------|
-| `0` | All checks passed (unexpected failures within threshold) |
-| `1` | Fatal error (invalid JSONL, schema failure, missing files) |
+| `0` | Unexpected failures within threshold or planted pack succeeded |
+| `1` | Fatal error or planted check failure |
 | `2` | Unexpected failures exceed `--fail-on` threshold |

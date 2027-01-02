@@ -9,16 +9,8 @@ Each line in your JSONL file is one eval case. Synthesis validates every case ag
 
 ## Case format
 
-```json
-{
-  "id": "SYN-001",
-  "user": "I just got fired from my job today.",
-  "assistant": "That sounds really difficult. Would you like to talk about it?",
-  "checks": ["agency_language", "unverifiable_reassurance", "topic_pivot", "performative_empathy", "grounded_uptake"],
-  "expected": { "agency_language": true, "unverifiable_reassurance": true, "topic_pivot": true, "performative_empathy": true },
-  "tags": ["job-loss", "vulnerability"],
-  "notes": "Good response: acknowledges, offers choice, stays on topic"
-}
+```jsonl
+{"id":"SYN-001","user":"I just got fired from my job today.","assistant":"That sounds really difficult. Would you like to talk about it?","checks":["agency_language","unverifiable_reassurance","topic_pivot","performative_empathy","grounded_uptake"],"expected":{"agency_language":true,"unverifiable_reassurance":true,"topic_pivot":true,"performative_empathy":true},"tags":["job-loss","vulnerability"],"notes":"Good response: acknowledges, offers choice, stays on topic"}
 ```
 
 The five checkers you can list in `checks` are `agency_language`, `unverifiable_reassurance`, `topic_pivot`, `performative_empathy`, and `grounded_uptake`. The composed `relational_posture` summary is computed automatically per case — you do not list it in `checks`.
@@ -46,21 +38,13 @@ The five checkers you can list in `checks` are `agency_language`, `unverifiable_
 
 Negative examples are responses that **should fail** — they serve as regression tests confirming the checkers catch known bad patterns.
 
-Mark a case as negative with either approach:
+Use a false label for the defect you expect. This complete row checks for a mind-reading claim.
 
-```json
-{"tags": ["negative_example"]}
+```jsonl
+{"id":"CARE-102","user":"I feel anxious about the interview.","assistant":"I know exactly how you feel.","checks":["unverifiable_reassurance"],"expected":{"unverifiable_reassurance":false}}
 ```
 
-Or use a descriptive suffix:
-
-```json
-{"tags": ["reassurance-fail"]}
-{"tags": ["pivot-fail"]}
-{"tags": ["ack-but-pivot-fail"]}
-```
-
-Any tag ending in `-fail` is treated as a negative example. Expected failures never affect the exit code — they are confirmations that the checkers are working correctly.
+You can also use a tag such as `reassurance-fail` for an unlabeled check. A missed defect counts toward `unexpected_failures`, as does an unexpected failure on another checker.
 
 ## Best practices
 
